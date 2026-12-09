@@ -20,10 +20,10 @@
 <style>
 :root{
   --canvas:#050506;
-  --chrome:#111114;
-  --control:#1b1b20;
-  --ink:#f3f4f6;
-  --muted:#8e929b;
+  --chrome:#101013;
+  --control:#19191e;
+  --ink:#f4f4f6;
+  --muted:#8a8e98;
   --accent:#e5a93c;
   --accent-soft:rgba(229,169,60,.14);
   --hairline:rgba(255,255,255,.08);
@@ -46,21 +46,24 @@ html,body{
 }
 
 /* App Shell */
-.app{display:flex;flex-direction:column;height:100dvh;max-width:1360px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);background:var(--canvas)}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:1380px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);background:var(--canvas)}
 
 /* Topbar */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--chrome);border-bottom:1px solid var(--hairline);flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--chrome);border-bottom:1px solid var(--hairline);flex-shrink:0}
 .brand{display:flex;align-items:center;gap:9px}
-.brand img{width:24px;height:24px;border-radius:6px;pointer-events:none}
-.brand h1{font-size:16px;margin:0;letter-spacing:-.25px;font-weight:600}
-.top-actions{display:flex;gap:6px;align-items:center}
+.brand img{width:23px;height:23px;border-radius:6px;pointer-events:none}
+.brand h1{font-size:15.5px;margin:0;letter-spacing:-.25px;font-weight:600}
+.top-actions{display:flex;gap:5px;align-items:center}
 
-button{font:inherit;border-radius:9px;border:1px solid var(--hairline);background:var(--control);color:var(--ink);padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;transition:opacity .15s,transform .1s,background .15s;touch-action:manipulation}
+button{font:inherit;border-radius:9px;border:1px solid var(--hairline);background:var(--control);color:var(--ink);padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;transition:opacity .15s,transform .1s,background .15s,border-color .15s;touch-action:manipulation}
 button:active:not(:disabled){transform:scale(.97)}
-button.primary{background:var(--accent);border-color:var(--accent);color:#111114;font-weight:600}
-button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#101013;font-weight:600}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:7px 9px}
 button.ghost:hover:not(:disabled){color:var(--ink);background:var(--control)}
-button:disabled{opacity:.35;cursor:default}
+button.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:8px;background:transparent;border-color:transparent;color:var(--muted)}
+button.icon-btn.active{color:var(--accent);background:var(--accent-soft)}
+button.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.32;cursor:default}
 
 /* Main Workspace */
 .workspace{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -70,20 +73,31 @@ button:disabled{opacity:.35;cursor:default}
 
 /* Darkroom Photo Stage */
 .stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;background:var(--canvas);overflow:hidden;touch-action:none;padding:8px}
-#cv{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:none;border-radius:2px;touch-action:none}
-.drop{text-align:center;color:var(--muted);cursor:pointer;padding:40px 24px;width:calc(100% - 32px);max-width:380px;border:1px dashed rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
+.cv-wrap{position:relative;display:none;max-width:100%;max-height:100%;line-height:0}
+#cv{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:2px;touch-action:none}
+.drop{text-align:center;color:var(--muted);cursor:pointer;padding:44px 24px;width:calc(100% - 32px);max-width:380px;border:1px dashed rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
 .drop:hover,.stage.dragover .drop{border-color:var(--accent);background:var(--accent-soft)}
-.drop-icon{width:36px;height:36px;margin:0 auto 10px;color:var(--accent);opacity:.9}
+.drop-icon{width:34px;height:34px;margin:0 auto 10px;color:var(--accent);opacity:.9}
 .drop b{color:var(--ink);display:block;font-size:15px;font-weight:600;margin-bottom:4px}
 .drop span{font-size:12.5px;color:var(--muted)}
 
-.stage-pill{position:absolute;top:12px;left:12px;background:rgba(17,17,20,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none;display:none;border:1px solid var(--hairline)}
-.stage-cmp{position:absolute;bottom:12px;right:12px;background:rgba(17,17,20,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:11.5px;font-weight:500;padding:6px 11px;border-radius:999px;border:1px solid var(--hairline);display:none}
+/* Split-View Wipe Line */
+.split-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);box-shadow:0 0 8px rgba(0,0,0,.7);pointer-events:none;display:none;z-index:5}
+.split-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(16,16,19,.88);border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.split-label{position:absolute;top:10px;background:rgba(16,16,19,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;pointer-events:none;display:none;border:1px solid var(--hairline);z-index:6}
+#lblOrig{left:10px}
+#lblGrad{right:10px}
+
+/* Floating Histogram HUD */
+.hist-hud{position:absolute;top:12px;right:12px;width:190px;background:rgba(16,16,19,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--hairline);border-radius:10px;padding:7px 8px;z-index:7;display:none;pointer-events:none}
+.hist-hud.open{display:block}
+#hist{width:100%;height:52px;display:block;border-radius:3px}
+.hud-stats{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 
 /* Inspector */
-.inspector{display:flex;flex-direction:column;background:var(--chrome);border-top:1px solid var(--hairline);flex-shrink:0;max-height:47dvh}
+.inspector{display:flex;flex-direction:column;background:var(--chrome);border-top:1px solid var(--hairline);flex-shrink:0;max-height:46dvh}
 @media(min-width:860px){
-  .inspector{width:376px;max-height:none;border-top:none;border-left:1px solid var(--hairline)}
+  .inspector{width:372px;max-height:none;border-top:none;border-left:1px solid var(--hairline)}
 }
 
 .panel-scroll{flex:1;overflow-y:auto;padding:12px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -96,7 +110,7 @@ button:disabled{opacity:.35;cursor:default}
 @media(min-width:860px){
   .styles-grid{display:grid;grid-template-columns:repeat(3,1fr);overflow-x:visible;gap:8px}
 }
-.style-card{flex:0 0 auto;width:76px;border-radius:10px;border:1.5px solid transparent;background:var(--control);padding:4px 4px 6px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.style-card{flex:0 0 auto;width:74px;border-radius:10px;border:1.5px solid transparent;background:var(--control);padding:4px 4px 6px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 @media(min-width:860px){.style-card{width:auto}}
 .style-card.active{border-color:var(--accent);background:var(--accent-soft)}
 .thumb-wrap{width:100%;aspect-ratio:1/1;border-radius:7px;overflow:hidden;margin-bottom:5px;position:relative;background:#222}
@@ -106,22 +120,23 @@ button:disabled{opacity:.35;cursor:default}
 .style-card.active .style-name{color:var(--ink);font-weight:600}
 
 .auto-row{display:flex;align-items:center;gap:8px;margin-top:8px}
-.auto-row button{padding:7px 12px;font-size:12.5px}
-#msg{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.35}
+.auto-row button{padding:8px 12px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.auto-row svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#msg{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.4;background:rgba(255,255,255,.025);padding:7px 9px;border-radius:8px;border:1px solid var(--hairline)}
 
-/* Precision Sliders */
-.slider-row{margin-top:10px}
+/* Precision Bi-Directional Sliders */
+.slider-row{margin-top:11px}
 .slider-row:first-child{margin-top:2px}
 .slider-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:3px}
-.slider-val{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500;cursor:pointer;padding:1px 5px;border-radius:4px}
+.slider-val{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500;cursor:pointer;padding:1px 6px;border-radius:5px;font-size:12px}
 .slider-val:hover{background:var(--control)}
 
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
-input[type=range]:active::-webkit-slider-thumb{background:var(--accent);transform:scale(1.12)}
-input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
-input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--track-bg,rgba(255,255,255,.14))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome);margin-top:-6px;box-shadow:0 1px 4px rgba(0,0,0,.65);transition:transform .1s,background .1s}
+input[type=range]:active::-webkit-slider-thumb{background:var(--accent);transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--track-bg,rgba(255,255,255,.14))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome)}
 
 /* Colour Wheels (3-Way Grading) */
 .wheels-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--hairline)}
@@ -129,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
 .section-head button{padding:3px 9px;font-size:11px;border-radius:6px}
 .wheels-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wheel-item{text-align:center}
-.wheel-cv{width:92px;height:92px;max-width:100%;aspect-ratio:1/1;border-radius:50%;display:block;margin:0 auto 4px;cursor:crosshair;touch-action:none}
+.wheel-cv{width:88px;height:88px;max-width:100%;aspect-ratio:1/1;border-radius:50%;display:block;margin:0 auto 4px;cursor:crosshair;touch-action:none}
 .wheel-label{font-size:11px;color:var(--muted);font-weight:500}
 
 /* HSL Color Mixer */
@@ -151,21 +166,15 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
 #curveCv{width:100%;height:190px;display:block;border-radius:6px;cursor:crosshair;touch-action:none}
 .curve-tip{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 
-/* Histogram */
-.hist-box{background:var(--control);border:1px solid var(--hairline);border-radius:10px;padding:10px}
-.hist-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
-#hist{width:100%;height:96px;display:block;border-radius:4px}
-.stats{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
-.stats span{flex:1;text-align:center;background:var(--chrome);padding:4px 6px;border-radius:6px;border:1px solid var(--hairline)}
-
-/* Bottom Nav (6 compact tabs) */
-.bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--chrome);border-top:1px solid var(--hairline);padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+/* Bottom Nav (5 spacious tabs) */
+.bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--chrome);border-top:1px solid var(--hairline);padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
 @media(min-width:860px){
-  .bottom-nav{padding:6px 6px;order:-1;border-top:none;border-bottom:1px solid var(--hairline)}
+  .bottom-nav{padding:6px;order:-1;border-top:none;border-bottom:1px solid var(--hairline)}
 }
-.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:none;color:var(--muted);padding:6px 2px;border-radius:8px;font-size:10.5px;font-weight:500}
+.nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:none;color:var(--muted);padding:6px 4px;border-radius:8px;font-size:11px;font-weight:500}
 .nav-btn.active{color:var(--accent);font-weight:600}
-.nav-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.has-edits::after{content:'';position:absolute;top:5px;right:calc(50% - 14px);width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* Export Sheet Modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -190,6 +199,12 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
     </div>
     <div class="top-actions">
       <input type="file" id="file" accept="image/*" hidden>
+      <button id="histToggle" class="icon-btn" title="Toggle live histogram" disabled>
+        <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7m4 7V6m4 14v-9m4 9v-5"/></svg>
+      </button>
+      <button id="splitToggle" class="icon-btn" title="Split before/after" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/></svg>
+      </button>
       <button id="pickBtn" class="ghost">Open</button>
       <button id="resetBtn" class="ghost" disabled>Reset</button>
       <button id="dlBtn" class="primary" disabled>Export</button>
@@ -203,9 +218,22 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
         <b>Choose a photo</b>
         <span>JPEG, PNG, or WebP · Graded locally</span>
       </div>
-      <span class="stage-pill" id="badge">Original</span>
-      <button class="stage-cmp" id="stageCmp" type="button">Hold for original</button>
-      <canvas id="cv"></canvas>
+
+      <div class="cv-wrap" id="cvWrap">
+        <canvas id="cv"></canvas>
+        <div class="split-line" id="splitLine"><div class="split-handle">↔</div></div>
+        <span class="split-label" id="lblOrig">Original</span>
+        <span class="split-label" id="lblGrad">Graded</span>
+      </div>
+
+      <div class="hist-hud" id="histHud">
+        <canvas id="hist" width="200" height="52"></canvas>
+        <div class="hud-stats">
+          <span id="stShad">C: —</span>
+          <span id="stMid">M: —</span>
+          <span id="stHigh">H: —</span>
+        </div>
+      </div>
     </section>
 
     <aside class="inspector">
@@ -215,7 +243,10 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
           <div class="styles-grid" id="stylesGrid"></div>
           <div class="auto-row">
             <button class="primary" id="autoBtn" disabled style="flex:1">Auto clean</button>
-            <button id="smartBtn" disabled style="flex:1">Smart pick</button>
+            <button id="smartBtn" disabled style="flex:1">
+              <svg viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              Smart pick
+            </button>
           </div>
           <div class="slider-row">
             <div class="slider-head"><span>Strength</span><span class="slider-val" id="vs">100%</span></div>
@@ -247,27 +278,8 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
         <!-- COLOUR TAB -->
         <div class="tab-pane" id="tab-colour"></div>
 
-        <!-- EFFECTS TAB (Sharpness, Clarity, Texture, Dehaze, Glow) -->
+        <!-- DETAIL TAB -->
         <div class="tab-pane" id="tab-effects"></div>
-
-        <!-- HISTOGRAM TAB -->
-        <div class="tab-pane" id="tab-hist">
-          <div class="hist-box">
-            <div class="hist-head">
-              <span>RGB &amp; Luminance</span>
-              <span id="histMode">Graded</span>
-            </div>
-            <canvas id="hist" width="320" height="96"></canvas>
-            <div class="stats">
-              <span id="stShad">Crush: —</span>
-              <span id="stMid">Mid: —</span>
-              <span id="stHigh">Clip: —</span>
-            </div>
-          </div>
-          <p id="histNotes" style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-            Tap any slider value to reset that adjustment.
-          </p>
-        </div>
       </div>
 
       <nav class="bottom-nav" id="bottomNav">
@@ -290,10 +302,6 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
         <button class="nav-btn" data-tab="effects">
           <svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9 12 2"/></svg>
           Detail
-        </button>
-        <button class="nav-btn" data-tab="hist">
-          <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7m4 7V6m4 14v-9m4 9v-5"/></svg>
-          Hist
         </button>
       </nav>
     </aside>
@@ -381,6 +389,7 @@ const curveCv = $('curveCv'), curveCtx = curveCv.getContext('2d');
 
 let bmp = null, orig = null, thumbOrig = null, lastStats = null;
 let params = blank(), strength = 1, showOrig = false, fileName = 'photo';
+let splitActive = false, splitPos = 0.5, histOpen = window.innerWidth >= 860;
 let currentStyle = 'Natural';
 let activeHslBand = 'red';
 let activeCurveCh = 'rgb';
@@ -417,6 +426,16 @@ function blank() {
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 function msg(t) { $('msg').textContent = t; }
 
+// Dynamic track fill from 0 (center for bi-directional sliders, left for 0..max)
+function paintTrack(inp) {
+  const min = +inp.min, max = +inp.max, val = +inp.value;
+  const pct = ((val - min) / (max - min)) * 100;
+  const zeroPct = min < 0 ? ((-min) / (max - min)) * 100 : 0;
+  const lo = Math.min(pct, zeroPct), hi = Math.max(pct, zeroPct);
+  const track = 'rgba(255,255,255,.14)', fill = 'var(--accent)';
+  inp.style.setProperty('--track-bg', `linear-gradient(to right, ${track} 0%, ${track} ${lo}%, ${fill} ${lo}%, ${fill} ${hi}%, ${track} ${hi}%, ${track} 100%)`);
+}
+
 // Build style cards
 STYLES.forEach(st => {
   const el = document.createElement('div');
@@ -427,7 +446,7 @@ STYLES.forEach(st => {
     document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
     currentStyle = st.id;
-    if (orig) runAutoGrade();
+    if (orig) runAutoGrade('current');
   };
   $('stylesGrid').append(el);
 });
@@ -439,15 +458,18 @@ function buildSliders(container, list) {
     row.innerHTML = `<div class="slider-head"><span>${label}</span><span class="slider-val" id="val_${k}" title="Tap to reset">0</span></div><input type="range" id="p_${k}" min="${min}" max="${max}" step="${step}" value="0">`;
     const inp = row.querySelector('input');
     const valEl = row.querySelector('.slider-val');
+    paintTrack(inp);
     inp.oninput = () => {
       params[k] = +inp.value;
       valEl.textContent = k === 'exposure' ? (+inp.value).toFixed(2) : inp.value;
+      paintTrack(inp);
       draw();
     };
     valEl.onclick = () => {
       params[k] = 0;
       inp.value = 0;
       valEl.textContent = k === 'exposure' ? '0.00' : '0';
+      paintTrack(inp);
       draw();
     };
     container.append(row);
@@ -485,7 +507,6 @@ function drawWheel(def) {
   const w = wcv.width, h = wcv.height, r = w / 2 - 4, cx = w / 2, cy = h / 2;
   wctx.clearRect(0, 0, w, h);
 
-  // Conic-like hue ring + neutral center
   for (let a = 0; a < 360; a += 3) {
     const rad0 = (a - 2) * Math.PI / 180;
     const rad1 = (a + 2) * Math.PI / 180;
@@ -501,7 +522,6 @@ function drawWheel(def) {
     wctx.fill();
   }
 
-  // Subtle center crosshair
   wctx.strokeStyle = 'rgba(255,255,255,0.22)';
   wctx.lineWidth = 1;
   wctx.beginPath();
@@ -509,7 +529,6 @@ function drawWheel(def) {
   wctx.moveTo(cx, cy - 5); wctx.lineTo(cx, cy + 5);
   wctx.stroke();
 
-  // Puck position
   const amt = clamp(params[def.amtKey] / def.maxAmt, 0, 1);
   const ang = params[def.hueKey] * Math.PI / 180;
   const px = cx + Math.cos(ang) * amt * r;
@@ -562,7 +581,7 @@ $('resetWheelsBtn').onclick = () => {
   draw();
 };
 
-// Build HSL Color Mixer in Colour tab
+// Build HSL Color Mixer
 const hslBox = document.createElement('div');
 hslBox.className = 'hsl-box';
 hslBox.innerHTML = `
@@ -601,9 +620,9 @@ function syncHslUI() {
   const band = HSL_BANDS.find(b => b.id === activeHslBand) || HSL_BANDS[0];
   $('hslBandLabel').textContent = band.label;
   const cur = params.hsl[band.id];
-  $('p_hslH').value = cur.h; $('val_hslH').textContent = cur.h + '°';
-  $('p_hslS').value = cur.s; $('val_hslS').textContent = cur.s;
-  $('p_hslL').value = cur.l; $('val_hslL').textContent = cur.l;
+  $('p_hslH').value = cur.h; $('val_hslH').textContent = cur.h + '°'; paintTrack($('p_hslH'));
+  $('p_hslS').value = cur.s; $('val_hslS').textContent = cur.s; paintTrack($('p_hslS'));
+  $('p_hslL').value = cur.l; $('val_hslL').textContent = cur.l; paintTrack($('p_hslL'));
   document.querySelectorAll('.hsl-dot').forEach(dot => {
     const id = dot.dataset.band;
     const v = params.hsl[id];
@@ -643,7 +662,6 @@ function buildCurveLUT(pts) {
   const n = sorted.length;
   if (n < 2) { for (let i = 0; i < 256; i++) lut[i] = i / 255; return lut; }
 
-  // Slopes
   const dxs = [], dys = [], ms = [];
   for (let i = 0; i < n - 1; i++) {
     const dx = Math.max(1e-4, sorted[i + 1].x - sorted[i].x);
@@ -691,7 +709,6 @@ function drawCurveEditor() {
   const w = curveCv.width, h = curveCv.height;
   curveCtx.clearRect(0, 0, w, h);
 
-  // Faint background histogram
   if (lastStats) {
     const hist = activeCurveCh === 'r' ? lastStats.histR : activeCurveCh === 'g' ? lastStats.histG : activeCurveCh === 'b' ? lastStats.histB : lastStats.histL;
     let peak = 1;
@@ -707,7 +724,6 @@ function drawCurveEditor() {
     curveCtx.fill();
   }
 
-  // 4x4 grid + diagonal baseline
   curveCtx.strokeStyle = 'rgba(255,255,255,0.07)';
   curveCtx.lineWidth = 1;
   for (let i = 1; i < 4; i++) {
@@ -721,7 +737,7 @@ function drawCurveEditor() {
 
   const pts = params.curves[activeCurveCh];
   const lut = buildCurveLUT(pts);
-  const col = activeCurveCh === 'r' ? '#ef4444' : activeCurveCh === 'g' ? '#22c55e' : activeCurveCh === 'b' ? '#3b82f6' : '#f3f4f6';
+  const col = activeCurveCh === 'r' ? '#ef4444' : activeCurveCh === 'g' ? '#22c55e' : activeCurveCh === 'b' ? '#3b82f6' : '#f4f4f6';
 
   curveCtx.beginPath();
   for (let i = 0; i < 256; i++) {
@@ -738,7 +754,7 @@ function drawCurveEditor() {
     curveCtx.fillStyle = col;
     curveCtx.fill();
     curveCtx.lineWidth = 1.5;
-    curveCtx.strokeStyle = '#111114';
+    curveCtx.strokeStyle = '#101013';
     curveCtx.stroke();
   });
 }
@@ -758,7 +774,6 @@ $('resetCurveBtn').onclick = () => {
   draw();
 };
 
-// Interactive Curve Dragging
 let dragCurveIdx = -1;
 function curveCoords(e) {
   const rect = curveCv.getBoundingClientRect();
@@ -813,16 +828,34 @@ curveCv.addEventListener('dblclick', e => {
   }
 });
 
+function updateTabIndicators() {
+  const hasLight = LIGHT_SLIDERS.some(([k]) => params[k] !== 0);
+  const hasCurves = ['rgb', 'r', 'g', 'b'].some(ch => !isIdentityCurve(params.curves[ch]));
+  const hasColour = COLOUR_SLIDERS.some(([k]) => params[k] !== 0) ||
+    params.shadowAmt > 0 || params.midAmt > 0 || params.highlightAmt > 0 ||
+    Object.values(params.hsl).some(v => v.h || v.s || v.l);
+  const hasDetail = EFFECTS_SLIDERS.some(([k]) => params[k] !== 0);
+
+  const map = { light: hasLight, curves: hasCurves, colour: hasColour, effects: hasDetail };
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const tab = b.dataset.tab;
+    if (tab in map) b.classList.toggle('has-edits', map[tab]);
+  });
+}
+
 function syncSliders() {
   ALL_SLIDERS.forEach(([k]) => {
     const i = $('p_' + k);
     if (!i) return;
     i.value = params[k];
     $('val_' + k).textContent = k === 'exposure' ? (+params[k]).toFixed(2) : Math.round(params[k]);
+    paintTrack(i);
   });
+  paintTrack($('strength'));
   drawAllWheels();
   syncHslUI();
   drawCurveEditor();
+  updateTabIndicators();
 }
 
 // Tab switching
@@ -876,7 +909,6 @@ function hsl2rgb(h, s, l) {
   return [r1 + m, g1 + m, b1 + m];
 }
 
-// Fast O(W*H) separable box blur on Float32Array channel
 function boxBlur(src, w, h, radius) {
   const tmp = new Float32Array(w * h);
   const dst = new Float32Array(w * h);
@@ -887,9 +919,7 @@ function boxBlur(src, w, h, radius) {
     for (let k = 1; k <= radius; k++) sum += src[row + Math.min(w - 1, k)];
     for (let x = 0; x < w; x++) {
       tmp[row + x] = sum / diam;
-      const addIdx = Math.min(w - 1, x + radius + 1);
-      const subIdx = Math.max(0, x - radius);
-      sum += src[row + addIdx] - src[row + subIdx];
+      sum += src[row + Math.min(w - 1, x + radius + 1)] - src[row + Math.max(0, x - radius)];
     }
   }
   for (let x = 0; x < w; x++) {
@@ -897,9 +927,7 @@ function boxBlur(src, w, h, radius) {
     for (let k = 1; k <= radius; k++) sum += tmp[Math.min(h - 1, k) * w + x];
     for (let y = 0; y < h; y++) {
       dst[y * w + x] = sum / diam;
-      const addIdx = Math.min(h - 1, y + radius + 1) * w + x;
-      const subIdx = Math.max(0, y - radius) * w + x;
-      sum += tmp[addIdx] - tmp[subIdx];
+      sum += tmp[Math.min(h - 1, y + radius + 1) * w + x] - tmp[Math.max(0, y - radius) * w + x];
     }
   }
   return dst;
@@ -930,7 +958,6 @@ function apply(src, p, s) {
   const cx = w * 0.5, cy = h * 0.5;
   const maxDistSq = cx * cx + cy * cy || 1;
 
-  // Curves LUTs
   const hasRGBCurve = p.curves && !isIdentityCurve(p.curves.rgb);
   const hasRCurve = p.curves && !isIdentityCurve(p.curves.r);
   const hasGCurve = p.curves && !isIdentityCurve(p.curves.g);
@@ -940,7 +967,6 @@ function apply(src, p, s) {
   const lutG = hasGCurve ? buildCurveLUT(p.curves.g) : null;
   const lutB = hasBCurve ? buildCurveLUT(p.curves.b) : null;
 
-  // Active HSL bands
   const activeHsl = [];
   if (!isBW && p.hsl) {
     for (let k = 0; k < HSL_BANDS.length; k++) {
@@ -953,7 +979,6 @@ function apply(src, p, s) {
   }
   const hasHsl = activeHsl.length > 0;
 
-  // Spatial pre-pass only when Sharpness / Clarity / Texture / Dehaze / Glow are non-zero
   const needSpatial = w > 120 && (p.sharpness > 0 || p.clarity !== 0 || p.texture !== 0 || p.dehaze !== 0 || p.glow > 0);
   let lumaArr, blurSharp, blurTex, blurClar, blurGlow, dehazeDark;
   if (needSpatial) {
@@ -991,7 +1016,6 @@ function apply(src, p, s) {
       r = (r - bp) / span; g = (g - bp) / span; b = (b - bp) / span;
     }
 
-    // Spatial effects: Dehaze, Texture, Clarity, Sharpness
     if (needSpatial) {
       const lSrc = lumaArr[idx];
       if (dehazeAmt !== 0) {
@@ -1015,17 +1039,13 @@ function apply(src, p, s) {
     g = g < 0 ? 0 : (g > 1 ? 1 : g);
     b = b < 0 ? 0 : (b > 1 ? 1 : b);
 
-    // Tone Curves (RGB + R/G/B)
     if (hasRGBCurve) {
-      r = lutRGB[(r * 255) | 0];
-      g = lutRGB[(g * 255) | 0];
-      b = lutRGB[(b * 255) | 0];
+      r = lutRGB[(r * 255) | 0]; g = lutRGB[(g * 255) | 0]; b = lutRGB[(b * 255) | 0];
     }
     if (hasRCurve) r = lutR[(r * 255) | 0];
     if (hasGCurve) g = lutG[(g * 255) | 0];
     if (hasBCurve) b = lutB[(b * 255) | 0];
 
-    // Luminance-preserving Highlights & Shadows roll-off (preserves color/hue)
     const L = 0.299 * r + 0.587 * g + 0.114 * b;
     const iL = 1 - L, sw = iL * iL, hw = L * L, mw = 4 * L * iL;
     const swTone = Math.pow(iL, 2.4), hwTone = Math.pow(L, 2.4);
@@ -1033,7 +1053,6 @@ function apply(src, p, s) {
     if (L > 0.001 && toneShift !== 0) {
       const targetL = clamp(L + toneShift, 0, 1);
       const ratio = targetL / L;
-      // Blend 80% luminance-ratio + 20% soft lift so deep blacks can still open cleanly
       const lift = toneShift * 0.2;
       r = r * (0.2 + 0.8 * ratio) + lift;
       g = g * (0.2 + 0.8 * ratio) + lift;
@@ -1099,7 +1118,6 @@ function apply(src, p, s) {
       }
     }
 
-    // Soft Highlight Glow / Bloom
     if (needSpatial && glowAmt > 0) {
       const gl = blurGlow[idx] * glowAmt;
       r = 1 - (1 - clamp(r, 0, 1)) * (1 - gl);
@@ -1130,9 +1148,7 @@ function analyzeImage(imgData) {
   let prevL = 0;
 
   for (let i = 0; i < d.length; i += 8) {
-    const pxIdx = i >> 2;
-    const py = (pxIdx / w) | 0;
-    const px = pxIdx % w;
+    const pxIdx = i >> 2, py = (pxIdx / w) | 0, px = pxIdx % w;
     const r = d[i], g = d[i + 1], b = d[i + 2];
     const l = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     histR[r]++; histG[g]++; histB[b]++; histL[l]++;
@@ -1148,13 +1164,10 @@ function analyzeImage(imgData) {
       if (r > b + 18 && r > g) warmPx++;
       else if (b > r + 15) coolPx++;
 
-      // Center-weighted skin/warm-midtone cue
       if (px > w * 0.2 && px < w * 0.8 && py > h * 0.15 && py < h * 0.85) {
         if (r > g + 12 && g > b + 8 && l > 65 && l < 215) skinPx++;
       }
-      // Upper-half sky blue/cyan cue
       if (py < h * 0.5 && b > r + 16 && b >= g - 8 && l > 80) skyPx++;
-      // Foliage/green cue
       if (g > r + 10 && g > b + 10 && l > 35 && l < 200) greenPx++;
     }
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
@@ -1188,42 +1201,6 @@ function analyzeImage(imgData) {
   };
 }
 
-// Classify subject + lighting and return style + full multi-tool editing recipe
-function pickSmartEdit(stats) {
-  let styleId = 'Natural';
-  let subject = 'Balanced scene';
-
-  if (stats.p50 < 60 && stats.p95 < 175) {
-    if (stats.coolRatio > stats.warmRatio * 1.1 || stats.avgSat >= 0.22) {
-      styleId = 'CineStill 800T';
-      subject = 'Night / low-light';
-    } else {
-      styleId = 'Moody Noir';
-      subject = 'Low-key / moody';
-    }
-  } else if (stats.p50 > 155 && stats.p05 > 35 && stats.clippedPct < 3) {
-    styleId = 'Bright & Airy';
-    subject = 'High-key / airy';
-  } else if (stats.skinRatio > 0.09 && stats.warmRatio > 0.12) {
-    styleId = 'Kodak Portra';
-    subject = 'Portrait / skin tones';
-  } else if (stats.warmRatio > 0.25 && stats.avgSat > 0.24) {
-    styleId = 'Golden Hour';
-    subject = 'Golden / sunlit';
-  } else if (stats.skyRatio > 0.08 || stats.greenRatio > 0.12) {
-    styleId = stats.avgSat > 0.26 ? 'Fuji Velvia' : 'Natural';
-    subject = stats.skyRatio > 0.08 ? 'Outdoor / sky' : 'Nature / foliage';
-  } else if (stats.coolRatio > 0.18 && stats.spread > 125) {
-    styleId = 'Teal & Orange';
-    subject = 'Urban / cool contrast';
-  } else if (stats.p01 > 14 && stats.spread < 110) {
-    styleId = 'Vintage 90s';
-    subject = 'Soft / hazy';
-  }
-
-  return { id: styleId, subject };
-}
-
 function drawHistogram(stats) {
   lastStats = stats;
   const w = hcv.width, h = hcv.height;
@@ -1237,7 +1214,7 @@ function drawHistogram(stats) {
     hctx.moveTo(0, h);
     for (let i = 0; i < 256; i++) {
       const x = (i / 255) * w;
-      const y = h - Math.min(1, hist[i] / (peak * 1.05)) * (h - 4);
+      const y = h - Math.min(1, hist[i] / (peak * 1.05)) * (h - 3);
       hctx.lineTo(x, y);
     }
     hctx.lineTo(w, h);
@@ -1245,16 +1222,41 @@ function drawHistogram(stats) {
     hctx.fillStyle = fill; hctx.fill();
     hctx.strokeStyle = stroke; hctx.lineWidth = 1; hctx.stroke();
   };
-  drawCh(stats.histR, 'rgba(240,85,85,.75)', 'rgba(240,85,85,.2)');
-  drawCh(stats.histG, 'rgba(75,200,110,.75)', 'rgba(75,200,110,.2)');
-  drawCh(stats.histB, 'rgba(80,150,250,.75)', 'rgba(80,150,250,.2)');
+  drawCh(stats.histR, 'rgba(240,85,85,.75)', 'rgba(240,85,85,.18)');
+  drawCh(stats.histG, 'rgba(75,200,110,.75)', 'rgba(75,200,110,.18)');
+  drawCh(stats.histB, 'rgba(80,150,250,.75)', 'rgba(80,150,250,.18)');
   drawCh(stats.histL, 'rgba(235,235,240,.85)', 'rgba(235,235,240,.12)');
 
-  $('stShad').textContent = `Crush: ${stats.crushedPct.toFixed(1)}%`;
-  $('stMid').textContent = `Mid: ${Math.round((stats.p50 / 255) * 100)}%`;
-  $('stHigh').textContent = `Clip: ${stats.clippedPct.toFixed(1)}%`;
+  $('stShad').textContent = `C:${stats.crushedPct.toFixed(0)}%`;
+  $('stMid').textContent = `M:${Math.round((stats.p50 / 255) * 100)}%`;
+  $('stHigh').textContent = `H:${stats.clippedPct.toFixed(0)}%`;
 
   if ($('tab-curves').classList.contains('active')) drawCurveEditor();
+}
+
+function pickSmartEdit(stats) {
+  let styleId = 'Natural', subject = 'Balanced scene';
+  if (stats.p50 < 60 && stats.p95 < 175) {
+    if (stats.coolRatio > stats.warmRatio * 1.1 || stats.avgSat >= 0.22) {
+      styleId = 'CineStill 800T'; subject = 'Night / low-light';
+    } else {
+      styleId = 'Moody Noir'; subject = 'Low-key / moody';
+    }
+  } else if (stats.p50 > 155 && stats.p05 > 35 && stats.clippedPct < 3) {
+    styleId = 'Bright & Airy'; subject = 'High-key / airy';
+  } else if (stats.skinRatio > 0.09 && stats.warmRatio > 0.12) {
+    styleId = 'Kodak Portra'; subject = 'Portrait / skin tones';
+  } else if (stats.warmRatio > 0.25 && stats.avgSat > 0.24) {
+    styleId = 'Golden Hour'; subject = 'Golden / sunlit';
+  } else if (stats.skyRatio > 0.08 || stats.greenRatio > 0.12) {
+    styleId = stats.avgSat > 0.26 ? 'Fuji Velvia' : 'Natural';
+    subject = stats.skyRatio > 0.08 ? 'Outdoor / sky' : 'Nature / foliage';
+  } else if (stats.coolRatio > 0.18 && stats.spread > 125) {
+    styleId = 'Teal & Orange'; subject = 'Urban / cool contrast';
+  } else if (stats.p01 > 14 && stats.spread < 110) {
+    styleId = 'Vintage 90s'; subject = 'Soft / hazy';
+  }
+  return { id: styleId, subject };
 }
 
 function computeAutoGrade(stats, styleId) {
@@ -1262,22 +1264,18 @@ function computeAutoGrade(stats, styleId) {
   const st = STYLES.find(s => s.id === styleId) || STYLES[0];
   const notes = [];
 
-  // 1. Gentle black/white anchor only when truly washed out (never clip)
   if (stats.p01 > 14) p.blackPt = Math.min(12, stats.p01 - 6);
   if (stats.p99 < 236) p.whitePt = Math.max(236, stats.p99 + 8);
 
-  // 2. Restrained exposure: nudge toward balanced midtone, strictly protecting highlights
   const midDiff = (st.targetMid - stats.p50) / 255;
   let exp = midDiff * 1.15;
   if (exp > 0 && stats.p99 > 232) exp = Math.min(exp, (246 - stats.p99) / 70);
   p.exposure = clamp(Math.round(exp * 20) / 20, -0.75, 0.75);
   if (Math.abs(p.exposure) >= 0.10) notes.push(`${p.exposure > 0 ? '+' : ''}${p.exposure.toFixed(2)} EV`);
 
-  // 3. Ultra-conservative WB so intentional golden hour / cool night lighting is preserved
   p.temp = clamp(Math.round((stats.bRatio - stats.rRatio) * 28), -10, 10);
   p.tint = clamp(Math.round((stats.gRatio - (stats.rRatio + stats.bRatio) / 2) * 22), -6, 6);
 
-  // 4. Clean highlight roll-off & shadow recovery
   if (stats.clippedPct > 0.8 || stats.p99 > 240) {
     p.highlights = clamp(Math.round(-14 - stats.clippedPct * 2.5), -42, -10);
     notes.push('highlight recovery');
@@ -1287,7 +1285,6 @@ function computeAutoGrade(stats, styleId) {
     notes.push('shadow detail');
   }
 
-  // 5. Gentle contrast & vibrance (never double-stack S-curve + contrast + dehaze)
   if (stats.spread < 125) {
     p.contrast = clamp(Math.round((138 - stats.spread) * 0.25), 6, 18);
     notes.push('tone balance');
@@ -1304,116 +1301,59 @@ function computeAutoGrade(stats, styleId) {
       }
       break;
     case 'Kodak Portra':
-      p.temp = clamp(p.temp + 9, -60, 60);
-      p.tint = clamp(p.tint + 3, -30, 30);
-      p.contrast = clamp(p.contrast + 6, -40, 60);
-      p.highlights = clamp(p.highlights - 12, -70, 50);
-      p.shadows = clamp(p.shadows + 10, -50, 70);
-      p.fade = 6;
-      p.vibrance = clamp(p.vibrance + 10, -40, 70);
-      p.saturation = -3;
-      p.hueS = 160; p.shadowAmt = 9;
-      p.hueM = 36; p.midAmt = 11;
-      p.hueH = 44; p.highlightAmt = 12;
+      p.temp = clamp(p.temp + 9, -60, 60); p.tint = clamp(p.tint + 3, -30, 30);
+      p.contrast = clamp(p.contrast + 6, -40, 60); p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.shadows = clamp(p.shadows + 10, -50, 70); p.fade = 6; p.vibrance = clamp(p.vibrance + 10, -40, 70);
+      p.saturation = -3; p.hueS = 160; p.shadowAmt = 9; p.hueM = 36; p.midAmt = 11; p.hueH = 44; p.highlightAmt = 12;
       break;
     case 'CineStill 800T':
-      p.temp = clamp(p.temp - 11, -60, 60);
-      p.contrast = clamp(p.contrast + 12, -40, 60);
-      p.highlights = clamp(p.highlights - 10, -70, 50);
-      p.fade = 5; p.glow = 12;
-      p.vibrance = clamp(p.vibrance + 8, -40, 70);
-      p.hueS = 198; p.shadowAmt = 20;
-      p.hueM = 205; p.midAmt = 8;
-      p.hueH = 30; p.highlightAmt = 16;
-      p.vignette = 14;
+      p.temp = clamp(p.temp - 11, -60, 60); p.contrast = clamp(p.contrast + 12, -40, 60);
+      p.highlights = clamp(p.highlights - 10, -70, 50); p.fade = 5; p.glow = 12; p.vibrance = clamp(p.vibrance + 8, -40, 70);
+      p.hueS = 198; p.shadowAmt = 20; p.hueM = 205; p.midAmt = 8; p.hueH = 30; p.highlightAmt = 16; p.vignette = 14;
       break;
     case 'Teal & Orange':
-      p.contrast = clamp(p.contrast + 14, -40, 60);
-      p.highlights = clamp(p.highlights - 12, -70, 50);
-      p.shadows = clamp(p.shadows + 8, -50, 70);
-      p.vibrance = clamp(p.vibrance + 14, -40, 70);
-      p.saturation = -4;
-      p.hueS = 192; p.shadowAmt = 22;
-      p.hueM = 34; p.midAmt = 10;
-      p.hueH = 32; p.highlightAmt = 18;
-      p.vignette = 12;
+      p.contrast = clamp(p.contrast + 14, -40, 60); p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.shadows = clamp(p.shadows + 8, -50, 70); p.vibrance = clamp(p.vibrance + 14, -40, 70); p.saturation = -4;
+      p.hueS = 192; p.shadowAmt = 22; p.hueM = 34; p.midAmt = 10; p.hueH = 32; p.highlightAmt = 18; p.vignette = 12;
       break;
     case 'Golden Hour':
-      p.temp = clamp(p.temp + 16, -60, 60);
-      p.contrast = clamp(p.contrast + 8, -40, 60);
-      p.highlights = clamp(p.highlights - 14, -70, 50);
-      p.shadows = clamp(p.shadows + 10, -50, 70);
-      p.vibrance = clamp(p.vibrance + 14, -40, 70);
-      p.glow = 10;
-      p.hueS = 28; p.shadowAmt = 10;
-      p.hueM = 38; p.midAmt = 14;
-      p.hueH = 44; p.highlightAmt = 18;
+      p.temp = clamp(p.temp + 16, -60, 60); p.contrast = clamp(p.contrast + 8, -40, 60);
+      p.highlights = clamp(p.highlights - 14, -70, 50); p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.vibrance = clamp(p.vibrance + 14, -40, 70); p.glow = 10;
+      p.hueS = 28; p.shadowAmt = 10; p.hueM = 38; p.midAmt = 14; p.hueH = 44; p.highlightAmt = 18;
       break;
     case 'Fuji Velvia':
-      p.contrast = clamp(p.contrast + 16, -40, 60);
-      p.vibrance = clamp(p.vibrance + 22, -40, 70);
-      p.saturation = 8; p.clarity = 10;
-      p.highlights = clamp(p.highlights - 8, -70, 50);
-      p.hueS = 220; p.shadowAmt = 8;
-      p.hueH = 48; p.highlightAmt = 6;
-      p.vignette = 10;
+      p.contrast = clamp(p.contrast + 16, -40, 60); p.vibrance = clamp(p.vibrance + 22, -40, 70);
+      p.saturation = 8; p.clarity = 10; p.highlights = clamp(p.highlights - 8, -70, 50);
+      p.hueS = 220; p.shadowAmt = 8; p.hueH = 48; p.highlightAmt = 6; p.vignette = 10;
       break;
     case 'Moody Noir':
-      p.contrast = clamp(p.contrast + 16, -40, 60);
-      p.highlights = clamp(p.highlights - 18, -70, 50);
-      p.shadows = clamp(p.shadows - 12, -50, 70);
-      p.fade = 5; p.clarity = 12;
-      p.saturation = -20;
-      p.vibrance = 6;
-      p.hueS = 215; p.shadowAmt = 16;
-      p.hueM = 210; p.midAmt = 8;
-      p.vignette = 24;
+      p.contrast = clamp(p.contrast + 16, -40, 60); p.highlights = clamp(p.highlights - 18, -70, 50);
+      p.shadows = clamp(p.shadows - 12, -50, 70); p.fade = 5; p.clarity = 12; p.saturation = -20; p.vibrance = 6;
+      p.hueS = 215; p.shadowAmt = 16; p.hueM = 210; p.midAmt = 8; p.vignette = 24;
       break;
     case 'Vintage 90s':
-      p.temp = clamp(p.temp + 7, -60, 60);
-      p.tint = clamp(p.tint + 3, -30, 30);
-      p.contrast = clamp(p.contrast - 4, -40, 60);
-      p.fade = 15; p.glow = 8;
-      p.saturation = -10;
-      p.vibrance = 8;
-      p.hueS = 260; p.shadowAmt = 12;
-      p.hueM = 42; p.midAmt = 10;
-      p.hueH = 48; p.highlightAmt = 14;
-      p.vignette = 10;
+      p.temp = clamp(p.temp + 7, -60, 60); p.tint = clamp(p.tint + 3, -30, 30);
+      p.contrast = clamp(p.contrast - 4, -40, 60); p.fade = 15; p.glow = 8; p.saturation = -10; p.vibrance = 8;
+      p.hueS = 260; p.shadowAmt = 12; p.hueM = 42; p.midAmt = 10; p.hueH = 48; p.highlightAmt = 14; p.vignette = 10;
       break;
     case 'Bright & Airy':
-      p.shadows = clamp(p.shadows + 22, -50, 70);
-      p.highlights = clamp(p.highlights - 12, -70, 50);
-      p.contrast = clamp(p.contrast - 6, -40, 60);
-      p.fade = 6; p.glow = 8;
-      p.vibrance = clamp(p.vibrance + 10, -40, 70);
-      p.saturation = -4;
-      p.hueH = 42; p.highlightAmt = 12;
+      p.shadows = clamp(p.shadows + 22, -50, 70); p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.contrast = clamp(p.contrast - 6, -40, 60); p.fade = 6; p.glow = 8;
+      p.vibrance = clamp(p.vibrance + 10, -40, 70); p.saturation = -4; p.hueH = 42; p.highlightAmt = 12;
       break;
     case 'Cyber Neon':
-      p.temp = clamp(p.temp - 8, -60, 60);
-      p.tint = clamp(p.tint + 8, -30, 30);
-      p.contrast = clamp(p.contrast + 18, -40, 60);
-      p.vibrance = clamp(p.vibrance + 20, -40, 70);
-      p.clarity = 10; p.glow = 14;
-      p.hueS = 275; p.shadowAmt = 24;
-      p.hueM = 230; p.midAmt = 10;
-      p.hueH = 182; p.highlightAmt = 22;
-      p.vignette = 16;
+      p.temp = clamp(p.temp - 8, -60, 60); p.tint = clamp(p.tint + 8, -30, 30);
+      p.contrast = clamp(p.contrast + 18, -40, 60); p.vibrance = clamp(p.vibrance + 20, -40, 70);
+      p.clarity = 10; p.glow = 14; p.hueS = 275; p.shadowAmt = 24; p.hueM = 230; p.midAmt = 10; p.hueH = 182; p.highlightAmt = 22; p.vignette = 16;
       break;
     case 'B&W Silver':
-      p.bw = 1; p.clarity = 14; p.sharpness = 14;
-      p.contrast = clamp(p.contrast + 22, -40, 60);
-      p.highlights = clamp(p.highlights - 10, -70, 50);
-      p.vignette = 16;
+      p.bw = 1; p.clarity = 14; p.sharpness = 14; p.contrast = clamp(p.contrast + 22, -40, 60);
+      p.highlights = clamp(p.highlights - 10, -70, 50); p.vignette = 16;
       break;
     case 'B&W Matte':
-      p.bw = 1;
-      p.contrast = clamp(p.contrast + 10, -40, 60);
-      p.shadows = clamp(p.shadows + 10, -50, 70);
-      p.fade = 14;
-      p.hueH = 42; p.highlightAmt = 8;
-      p.vignette = 10;
+      p.bw = 1; p.contrast = clamp(p.contrast + 10, -40, 60); p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.fade = 14; p.hueH = 42; p.highlightAmt = 8; p.vignette = 10;
       break;
   }
 
@@ -1441,11 +1381,33 @@ function draw() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     if (!orig) return;
-    const out = showOrig ? orig : apply(orig, params, strength);
-    ctx.putImageData(out, 0, 0);
-    drawHistogram(analyzeImage(out));
-    $('histMode').textContent = showOrig ? 'Original' : 'Graded';
-    $('badge').style.display = showOrig ? 'block' : 'none';
+    const graded = apply(orig, params, strength);
+    if (showOrig) {
+      ctx.putImageData(orig, 0, 0);
+    } else if (splitActive) {
+      const splitX = Math.round(cv.width * splitPos);
+      const merged = new ImageData(new Uint8ClampedArray(graded.data), cv.width, cv.height);
+      const srcD = orig.data, dstD = merged.data;
+      for (let y = 0; y < cv.height; y++) {
+        const rowOff = y * cv.width * 4;
+        for (let x = 0; x < splitX; x++) {
+          const idx = rowOff + x * 4;
+          dstD[idx] = srcD[idx];
+          dstD[idx + 1] = srcD[idx + 1];
+          dstD[idx + 2] = srcD[idx + 2];
+        }
+      }
+      ctx.putImageData(merged, 0, 0);
+      $('splitLine').style.left = (splitPos * 100) + '%';
+    } else {
+      ctx.putImageData(graded, 0, 0);
+    }
+
+    drawHistogram(analyzeImage(showOrig ? orig : graded));
+    $('lblOrig').style.display = (showOrig || splitActive) ? 'block' : 'none';
+    $('lblGrad').style.display = splitActive ? 'block' : 'none';
+    $('splitLine').style.display = splitActive ? 'block' : 'none';
+    updateTabIndicators();
   });
 }
 
@@ -1462,62 +1424,33 @@ function formatEditList(p) {
   if (p.dehaze) edits.push(`Dehaze +${p.dehaze}`);
   if (p.temp) edits.push(`Temp ${p.temp > 0 ? '+' : ''}${p.temp}`);
   if (p.vibrance) edits.push(`Vibrance ${p.vibrance > 0 ? '+' : ''}${p.vibrance}`);
-  const hslEdited = Object.values(p.hsl).some(v => v.h || v.s || v.l);
-  if (hslEdited) edits.push('HSL');
+  if (Object.values(p.hsl).some(v => v.h || v.s || v.l)) edits.push('HSL');
   return edits.join(' · ');
 }
 
 function applySmartEditing(p, stats, subject) {
-  // 1. Custom S-Curve / Highlight Roll-Off based on histogram dynamic range
   if (stats.spread < 135) {
-    // Classic filmic S-curve for flat/low-contrast photos
-    p.curves.rgb = [
-      { x: 0, y: 0 },
-      { x: 0.24, y: 0.20 },
-      { x: 0.76, y: 0.81 },
-      { x: 1, y: 1 }
-    ];
+    p.curves.rgb = [{ x: 0, y: 0 }, { x: 0.24, y: 0.20 }, { x: 0.76, y: 0.81 }, { x: 1, y: 1 }];
   } else if (stats.clippedPct > 1.2) {
-    // Highlight shoulder roll-off + gentle shadow lift
-    p.curves.rgb = [
-      { x: 0, y: 0 },
-      { x: 0.22, y: 0.24 },
-      { x: 0.78, y: 0.77 },
-      { x: 1, y: 0.97 }
-    ];
+    p.curves.rgb = [{ x: 0, y: 0 }, { x: 0.22, y: 0.24 }, { x: 0.78, y: 0.77 }, { x: 1, y: 0.97 }];
   } else {
-    // Subtle editorial micro-S-curve
-    p.curves.rgb = [
-      { x: 0, y: 0 },
-      { x: 0.25, y: 0.23 },
-      { x: 0.75, y: 0.77 },
-      { x: 1, y: 1 }
-    ];
+    p.curves.rgb = [{ x: 0, y: 0 }, { x: 0.25, y: 0.23 }, { x: 0.75, y: 0.77 }, { x: 1, y: 1 }];
   }
 
-  // 2. Subject-aware Detail & Texture (inspired by editorial portrait vs landscape editing)
   if (subject.startsWith('Portrait')) {
-    p.texture = -10; // soften harsh skin pores
-    p.sharpness = 16; // crisp eyes/hair
-    p.clarity = 6;
-    // Clean skin tones in HSL: slightly lift orange luminance, tame excess red saturation
+    p.texture = -10; p.sharpness = 16; p.clarity = 6;
     p.hsl.orange = { h: 2, s: -8, l: 8 };
     p.hsl.red = { h: 4, s: -6, l: 2 };
   } else if (subject.startsWith('Outdoor') || subject.startsWith('Nature')) {
-    p.clarity = Math.max(p.clarity, 14);
-    p.texture = 10;
-    p.sharpness = 22;
+    p.clarity = Math.max(p.clarity, 14); p.texture = 10; p.sharpness = 22;
     if (stats.p01 > 12) p.dehaze = clamp(Math.round((stats.p01 - 8) * 0.6), 6, 16);
     if (stats.skyRatio > 0.08) {
-      p.hsl.blue = { h: -4, s: 16, l: -8 }; // richer sky depth
+      p.hsl.blue = { h: -4, s: 16, l: -8 };
       p.hsl.aqua = { h: 4, s: 10, l: -4 };
     }
-    if (stats.greenRatio > 0.12) {
-      p.hsl.green = { h: 6, s: 8, l: -4 }; // natural emerald foliage
-    }
+    if (stats.greenRatio > 0.12) p.hsl.green = { h: 6, s: 8, l: -4 };
   } else if (subject.startsWith('Night') || subject.startsWith('Urban')) {
-    p.clarity = Math.max(p.clarity, 14);
-    p.sharpness = 18;
+    p.clarity = Math.max(p.clarity, 14); p.sharpness = 18;
     if (stats.p01 > 14) p.dehaze = clamp(Math.round((stats.p01 - 10) * 0.55), 6, 15);
   } else {
     if (stats.edgeDetail < 9) p.sharpness = 18;
@@ -1549,11 +1482,9 @@ function runAutoGrade(mode = 'current') {
   syncSliders();
   draw();
   const editStr = formatEditList(params);
-  const text = mode === 'smart'
+  msg(mode === 'smart'
     ? `Smart pick (${subject} → ${currentStyle}): ${editStr}`
-    : `${res.summary}${editStr ? ' [' + editStr + ']' : ''}`;
-  msg(text);
-  $('histNotes').textContent = text;
+    : `${res.summary}${editStr ? ' · ' + editStr : ''}`);
 }
 
 async function load(f) {
@@ -1579,10 +1510,11 @@ async function load(f) {
   tx.drawImage(bmp, sx, sy, side, side, 0, 0, 72, 72);
   thumbOrig = tx.getImageData(0, 0, 72, 72);
 
-  cv.style.display = 'block';
+  $('cvWrap').style.display = 'block';
   $('drop').style.display = 'none';
-  $('stageCmp').style.display = 'block';
-  ['autoBtn', 'smartBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
+  ['histToggle', 'splitToggle', 'autoBtn', 'smartBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
+  $('histToggle').classList.toggle('active', histOpen);
+  $('histHud').classList.toggle('open', histOpen);
 
   renderPresetThumbnails();
   runAutoGrade('clean');
@@ -1597,24 +1529,57 @@ st.ondragover = e => { e.preventDefault(); st.classList.add('dragover'); };
 st.ondragleave = () => st.classList.remove('dragover');
 st.ondrop = e => { e.preventDefault(); st.classList.remove('dragover'); load(e.dataTransfer.files[0]); };
 
-// Hold canvas or Compare pill to view original (prevent contextmenu on long press)
-const hold = v => { if (!orig) return; showOrig = v; draw(); };
-['stageCmp', 'cv'].forEach(id => {
-  const el = $(id);
-  el.addEventListener('contextmenu', e => e.preventDefault());
-  el.addEventListener('pointerdown', () => hold(true));
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => hold(false)));
+// Header toggles: Floating Histogram HUD & Split-View Wipe
+$('histToggle').onclick = () => {
+  histOpen = !histOpen;
+  $('histToggle').classList.toggle('active', histOpen);
+  $('histHud').classList.toggle('open', histOpen);
+};
+
+$('splitToggle').onclick = () => {
+  splitActive = !splitActive;
+  $('splitToggle').classList.toggle('active', splitActive);
+  draw();
+};
+
+// Stage interaction: drag split-wipe when splitActive, or press & hold for Original when not split
+let draggingSplit = false;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (!orig) return;
+  if (splitActive) {
+    draggingSplit = true;
+    cv.setPointerCapture(e.pointerId);
+    const rect = cv.getBoundingClientRect();
+    splitPos = clamp((e.clientX - rect.left) / rect.width, 0.05, 0.95);
+    draw();
+  } else {
+    showOrig = true;
+    draw();
+  }
 });
+cv.addEventListener('pointermove', e => {
+  if (!draggingSplit || !splitActive) return;
+  const rect = cv.getBoundingClientRect();
+  splitPos = clamp((e.clientX - rect.left) / rect.width, 0.05, 0.95);
+  draw();
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => {
+  draggingSplit = false;
+  if (showOrig) { showOrig = false; draw(); }
+}));
 
 $('strength').oninput = e => {
   strength = e.target.value / 100;
   $('vs').textContent = e.target.value + '%';
+  paintTrack($('strength'));
   draw();
 };
 $('vs').onclick = () => {
   strength = 1;
   $('strength').value = 100;
   $('vs').textContent = '100%';
+  paintTrack($('strength'));
   draw();
 };
 
@@ -1684,7 +1649,6 @@ $('dlBtn').onclick = () => {
 $('savePhotosBtn').onclick = async () => {
   if (!exportBlob) return;
 
-  // Native iOS/Android Capacitor 1-tap direct save to Photo Library
   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Media) {
     try {
       $('savePhotosBtn').disabled = true;
@@ -1709,7 +1673,6 @@ $('savePhotosBtn').onclick = async () => {
     }
   }
 
-  // Mobile web fallback: iOS/Android Share Sheet -> Save Image
   const file = new File([exportBlob], exportName, { type: 'image/jpeg' });
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
@@ -1732,7 +1695,7 @@ $('downloadFileBtn').onclick = () => {
   a.remove();
 };
 
-// Initial render of wheels & curve editor
+paintTrack($('strength'));
 drawAllWheels();
 drawCurveEditor();
 </script>
