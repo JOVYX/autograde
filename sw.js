@@ -1,4 +1,4 @@
-const CACHE = 'autograde-v9';
+const CACHE = 'autograde-v10';
 const ASSETS = [
   './',
   './index.html',

@@ -1169,26 +1169,33 @@ function analyzeImage(imgData) {
 
 // Smartly classify the photo's lighting, key, and color mood to pick a fitting style + explain why
 function pickSmartStyle(stats) {
-  if (stats.p50 < 82 && stats.coolRatio > stats.warmRatio) {
-    return { id: 'CineStill 800T', reason: 'low-key cool shadows' };
+  // Only treat as true low-key if both median AND highlights (p95) are dark (not just an underexposed daytime shot)
+  if (stats.p50 < 60 && stats.p95 < 175) {
+    if (stats.coolRatio > stats.warmRatio * 1.1) {
+      return { id: 'CineStill 800T', reason: 'low-key cool night tones' };
+    }
+    if (stats.avgSat < 0.22) {
+      return { id: 'Moody Noir', reason: 'low-key muted tones' };
+    }
+    return { id: 'CineStill 800T', reason: 'low-key night scene' };
   }
-  if (stats.p50 < 82) {
-    return { id: 'Moody Noir', reason: 'low-key dark tones' };
-  }
-  if (stats.p50 > 158 && stats.clippedPct < 3) {
+  if (stats.p50 > 155 && stats.p05 > 35 && stats.clippedPct < 3) {
     return { id: 'Bright & Airy', reason: 'high-key bright exposure' };
   }
-  if (stats.warmRatio > 0.28 && stats.avgSat > 0.24) {
+  if (stats.warmRatio > 0.25 && stats.avgSat > 0.24) {
     return { id: 'Golden Hour', reason: 'rich warm highlights' };
   }
-  if (stats.warmRatio > 0.14 && stats.p50 >= 90 && stats.p50 <= 155) {
+  if (stats.warmRatio > 0.12 && stats.p50 >= 70) {
     return { id: 'Kodak Portra', reason: 'warm midtones & skin range' };
   }
-  if (stats.coolRatio > 0.22 && stats.spread > 130) {
-    return { id: 'Teal & Orange', reason: 'cool shadows with high range' };
+  if (stats.coolRatio > 0.18 && stats.spread > 125) {
+    return { id: 'Teal & Orange', reason: 'cool tones with wide range' };
   }
-  if (stats.avgSat > 0.30 && stats.spread > 135) {
+  if (stats.avgSat > 0.28 && stats.spread > 120) {
     return { id: 'Fuji Velvia', reason: 'vivid colour & wide range' };
+  }
+  if (stats.p01 > 14 && stats.spread < 110) {
+    return { id: 'Vintage 90s', reason: 'soft low-contrast fade' };
   }
   return { id: 'Natural', reason: 'balanced neutral scene' };
 }
