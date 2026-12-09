@@ -1123,22 +1123,39 @@ function apply(src, p, s) {
 }
 
 function analyzeImage(imgData) {
-  const d = imgData.data;
+  const d = imgData.data, w = imgData.width, h = imgData.height;
   const histR = new Uint32Array(256), histG = new Uint32Array(256), histB = new Uint32Array(256), histL = new Uint32Array(256);
   let count = 0, sumLinR = 0, sumLinG = 0, sumLinB = 0, sumSat = 0, clippedHigh = 0, crushedLow = 0;
-  let warmPx = 0, coolPx = 0;
+  let warmPx = 0, coolPx = 0, skinPx = 0, skyPx = 0, greenPx = 0, edgeSum = 0;
+  let prevL = 0;
 
   for (let i = 0; i < d.length; i += 8) {
+    const pxIdx = i >> 2;
+    const py = (pxIdx / w) | 0;
+    const px = pxIdx % w;
     const r = d[i], g = d[i + 1], b = d[i + 2];
     const l = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
     histR[r]++; histG[g]++; histB[b]++; histL[l]++;
     count++;
+
+    if (px > 1) edgeSum += Math.abs(l - prevL);
+    prevL = l;
+
     if (l >= 248) clippedHigh++;
     if (l <= 8) crushedLow++;
     if (l > 24 && l < 232) {
       sumLinR += toLin[r]; sumLinG += toLin[g]; sumLinB += toLin[b];
       if (r > b + 18 && r > g) warmPx++;
       else if (b > r + 15) coolPx++;
+
+      // Center-weighted skin/warm-midtone cue
+      if (px > w * 0.2 && px < w * 0.8 && py > h * 0.15 && py < h * 0.85) {
+        if (r > g + 12 && g > b + 8 && l > 65 && l < 215) skinPx++;
+      }
+      // Upper-half sky blue/cyan cue
+      if (py < h * 0.5 && b > r + 16 && b >= g - 8 && l > 80) skyPx++;
+      // Foliage/green cue
+      if (g > r + 10 && g > b + 10 && l > 35 && l < 200) greenPx++;
     }
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     if (mx > 0) sumSat += (mx - mn) / mx;
@@ -1163,41 +1180,48 @@ function analyzeImage(imgData) {
     avgSat: sumSat / count,
     warmRatio: warmPx / count,
     coolRatio: coolPx / count,
+    skinRatio: skinPx / count,
+    skyRatio: skyPx / count,
+    greenRatio: greenPx / count,
+    edgeDetail: edgeSum / count,
     rRatio: avgR / avgGray, gRatio: avgG / avgGray, bRatio: avgB / avgGray
   };
 }
 
-// Smartly classify the photo's lighting, key, and color mood to pick a fitting style + explain why
-function pickSmartStyle(stats) {
-  // Only treat as true low-key if both median AND highlights (p95) are dark (not just an underexposed daytime shot)
+// Classify subject + lighting and return style + full multi-tool editing recipe
+function pickSmartEdit(stats) {
+  let styleId = 'Natural';
+  let subject = 'Balanced scene';
+
   if (stats.p50 < 60 && stats.p95 < 175) {
-    if (stats.coolRatio > stats.warmRatio * 1.1) {
-      return { id: 'CineStill 800T', reason: 'low-key cool night tones' };
+    if (stats.coolRatio > stats.warmRatio * 1.1 || stats.avgSat >= 0.22) {
+      styleId = 'CineStill 800T';
+      subject = 'Night / low-light';
+    } else {
+      styleId = 'Moody Noir';
+      subject = 'Low-key / moody';
     }
-    if (stats.avgSat < 0.22) {
-      return { id: 'Moody Noir', reason: 'low-key muted tones' };
-    }
-    return { id: 'CineStill 800T', reason: 'low-key night scene' };
+  } else if (stats.p50 > 155 && stats.p05 > 35 && stats.clippedPct < 3) {
+    styleId = 'Bright & Airy';
+    subject = 'High-key / airy';
+  } else if (stats.skinRatio > 0.09 && stats.warmRatio > 0.12) {
+    styleId = 'Kodak Portra';
+    subject = 'Portrait / skin tones';
+  } else if (stats.warmRatio > 0.25 && stats.avgSat > 0.24) {
+    styleId = 'Golden Hour';
+    subject = 'Golden / sunlit';
+  } else if (stats.skyRatio > 0.08 || stats.greenRatio > 0.12) {
+    styleId = stats.avgSat > 0.26 ? 'Fuji Velvia' : 'Natural';
+    subject = stats.skyRatio > 0.08 ? 'Outdoor / sky' : 'Nature / foliage';
+  } else if (stats.coolRatio > 0.18 && stats.spread > 125) {
+    styleId = 'Teal & Orange';
+    subject = 'Urban / cool contrast';
+  } else if (stats.p01 > 14 && stats.spread < 110) {
+    styleId = 'Vintage 90s';
+    subject = 'Soft / hazy';
   }
-  if (stats.p50 > 155 && stats.p05 > 35 && stats.clippedPct < 3) {
-    return { id: 'Bright & Airy', reason: 'high-key bright exposure' };
-  }
-  if (stats.warmRatio > 0.25 && stats.avgSat > 0.24) {
-    return { id: 'Golden Hour', reason: 'rich warm highlights' };
-  }
-  if (stats.warmRatio > 0.12 && stats.p50 >= 70) {
-    return { id: 'Kodak Portra', reason: 'warm midtones & skin range' };
-  }
-  if (stats.coolRatio > 0.18 && stats.spread > 125) {
-    return { id: 'Teal & Orange', reason: 'cool tones with wide range' };
-  }
-  if (stats.avgSat > 0.28 && stats.spread > 120) {
-    return { id: 'Fuji Velvia', reason: 'vivid colour & wide range' };
-  }
-  if (stats.p01 > 14 && stats.spread < 110) {
-    return { id: 'Vintage 90s', reason: 'soft low-contrast fade' };
-  }
-  return { id: 'Natural', reason: 'balanced neutral scene' };
+
+  return { id: styleId, subject };
 }
 
 function drawHistogram(stats) {
@@ -1431,23 +1455,87 @@ function formatEditList(p) {
   if (p.contrast) edits.push(`Contrast ${p.contrast > 0 ? '+' : ''}${p.contrast}`);
   if (p.highlights) edits.push(`Highlights ${p.highlights}`);
   if (p.shadows) edits.push(`Shadows +${p.shadows}`);
+  if (!isIdentityCurve(p.curves.rgb)) edits.push('S-Curve');
+  if (p.clarity) edits.push(`Clarity ${p.clarity > 0 ? '+' : ''}${p.clarity}`);
+  if (p.texture) edits.push(`Texture ${p.texture > 0 ? '+' : ''}${p.texture}`);
+  if (p.sharpness) edits.push(`Sharp +${p.sharpness}`);
+  if (p.dehaze) edits.push(`Dehaze +${p.dehaze}`);
   if (p.temp) edits.push(`Temp ${p.temp > 0 ? '+' : ''}${p.temp}`);
   if (p.vibrance) edits.push(`Vibrance ${p.vibrance > 0 ? '+' : ''}${p.vibrance}`);
-  if (p.dehaze) edits.push(`Dehaze +${p.dehaze}`);
-  if (p.fade) edits.push(`Fade ${p.fade}`);
+  const hslEdited = Object.values(p.hsl).some(v => v.h || v.s || v.l);
+  if (hslEdited) edits.push('HSL');
   return edits.join(' · ');
+}
+
+function applySmartEditing(p, stats, subject) {
+  // 1. Custom S-Curve / Highlight Roll-Off based on histogram dynamic range
+  if (stats.spread < 135) {
+    // Classic filmic S-curve for flat/low-contrast photos
+    p.curves.rgb = [
+      { x: 0, y: 0 },
+      { x: 0.24, y: 0.20 },
+      { x: 0.76, y: 0.81 },
+      { x: 1, y: 1 }
+    ];
+  } else if (stats.clippedPct > 1.2) {
+    // Highlight shoulder roll-off + gentle shadow lift
+    p.curves.rgb = [
+      { x: 0, y: 0 },
+      { x: 0.22, y: 0.24 },
+      { x: 0.78, y: 0.77 },
+      { x: 1, y: 0.97 }
+    ];
+  } else {
+    // Subtle editorial micro-S-curve
+    p.curves.rgb = [
+      { x: 0, y: 0 },
+      { x: 0.25, y: 0.23 },
+      { x: 0.75, y: 0.77 },
+      { x: 1, y: 1 }
+    ];
+  }
+
+  // 2. Subject-aware Detail & Texture (inspired by editorial portrait vs landscape editing)
+  if (subject.startsWith('Portrait')) {
+    p.texture = -10; // soften harsh skin pores
+    p.sharpness = 16; // crisp eyes/hair
+    p.clarity = 6;
+    // Clean skin tones in HSL: slightly lift orange luminance, tame excess red saturation
+    p.hsl.orange = { h: 2, s: -8, l: 8 };
+    p.hsl.red = { h: 4, s: -6, l: 2 };
+  } else if (subject.startsWith('Outdoor') || subject.startsWith('Nature')) {
+    p.clarity = Math.max(p.clarity, 14);
+    p.texture = 10;
+    p.sharpness = 22;
+    if (stats.p01 > 12) p.dehaze = clamp(Math.round((stats.p01 - 8) * 0.6), 6, 16);
+    if (stats.skyRatio > 0.08) {
+      p.hsl.blue = { h: -4, s: 16, l: -8 }; // richer sky depth
+      p.hsl.aqua = { h: 4, s: 10, l: -4 };
+    }
+    if (stats.greenRatio > 0.12) {
+      p.hsl.green = { h: 6, s: 8, l: -4 }; // natural emerald foliage
+    }
+  } else if (subject.startsWith('Night') || subject.startsWith('Urban')) {
+    p.clarity = Math.max(p.clarity, 14);
+    p.sharpness = 18;
+    if (stats.p01 > 14) p.dehaze = clamp(Math.round((stats.p01 - 10) * 0.55), 6, 15);
+  } else {
+    if (stats.edgeDetail < 9) p.sharpness = 18;
+    p.clarity = Math.max(p.clarity, 8);
+    if (stats.p01 > 16 && stats.spread < 130) p.dehaze = 10;
+  }
 }
 
 function runAutoGrade(mode = 'current') {
   if (!orig) return;
   const stats = analyzeImage(orig);
-  let reason = '';
+  let subject = '';
   if (mode === 'clean') {
     currentStyle = 'Natural';
   } else if (mode === 'smart') {
-    const picked = pickSmartStyle(stats);
+    const picked = pickSmartEdit(stats);
     currentStyle = picked.id;
-    reason = picked.reason;
+    subject = picked.subject;
   }
   document.querySelectorAll('.style-card').forEach(c => {
     c.classList.toggle('active', c.dataset.style === currentStyle);
@@ -1457,11 +1545,12 @@ function runAutoGrade(mode = 'current') {
 
   const res = computeAutoGrade(stats, currentStyle);
   params = res.params;
+  if (mode === 'smart') applySmartEditing(params, stats, subject);
   syncSliders();
   draw();
   const editStr = formatEditList(params);
   const text = mode === 'smart'
-    ? `Smart pick: ${currentStyle} (${reason})${editStr ? ' — ' + editStr : ''}`
+    ? `Smart pick (${subject} → ${currentStyle}): ${editStr}`
     : `${res.summary}${editStr ? ' [' + editStr + ']' : ''}`;
   msg(text);
   $('histNotes').textContent = text;
