@@ -97,6 +97,15 @@ button:disabled{opacity:.4;cursor:default}
 input[type=range]{width:100%;accent-color:var(--accent);height:22px;margin:0;cursor:pointer}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
+/* HSL Color Mixer */
+.hsl-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.hsl-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;margin-bottom:8px}
+.hsl-head button{padding:3px 8px;font-size:11px;border-radius:7px}
+.hsl-dots{display:flex;justify-content:space-between;gap:4px;margin-bottom:8px}
+.hsl-dot{position:relative;width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex-shrink:0;transition:transform .12s,border-color .12s}
+.hsl-dot.active{border-color:#fff;transform:scale(1.12)}
+.hsl-dot.edited::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent)}
+
 /* Histogram */
 .hist-box{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:10px}
 .hist-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
@@ -234,6 +243,17 @@ const HUE_SLIDERS = [
   ['hueH', 'Highlight hue', 0, 360, 1]
 ];
 
+const HSL_BANDS = [
+  { id: 'red', label: 'Red', center: 0, width: 32, color: '#ef4444' },
+  { id: 'orange', label: 'Orange', center: 30, width: 28, color: '#f97316' },
+  { id: 'yellow', label: 'Yellow', center: 58, width: 32, color: '#eab308' },
+  { id: 'green', label: 'Green', center: 120, width: 55, color: '#22c55e' },
+  { id: 'aqua', label: 'Aqua', center: 180, width: 42, color: '#06b6d4' },
+  { id: 'blue', label: 'Blue', center: 230, width: 45, color: '#3b82f6' },
+  { id: 'purple', label: 'Purple', center: 275, width: 40, color: '#a855f7' },
+  { id: 'magenta', label: 'Magenta', center: 320, width: 40, color: '#ec4899' }
+];
+
 const ALL_SLIDERS = [...LIGHT_SLIDERS, ...COLOUR_SLIDERS, ...HUE_SLIDERS];
 
 const STYLES = [
@@ -257,9 +277,16 @@ const hcv = $('hist'), hctx = hcv.getContext('2d');
 
 let bmp = null, orig = null, params = blank(), strength = 1, showOrig = false, fileName = 'photo';
 let currentStyle = 'Natural';
+let activeHslBand = 'red';
+
+function blankHsl() {
+  const h = {};
+  HSL_BANDS.forEach(b => { h[b.id] = { h: 0, s: 0, l: 0 }; });
+  return h;
+}
 
 function blank() {
-  const o = { hueS: 210, hueM: 38, hueH: 40, bw: 0, blackPt: 0, whitePt: 255 };
+  const o = { hueS: 210, hueM: 38, hueH: 40, bw: 0, blackPt: 0, whitePt: 255, hsl: blankHsl() };
   ALL_SLIDERS.forEach(p => { if (!(p[0] in o)) o[p[0]] = 0; });
   return o;
 }
@@ -306,6 +333,76 @@ hueGrid.className = 'two-col';
 buildSliders(hueGrid, HUE_SLIDERS);
 $('tab-colour').append(hueGrid);
 
+// Build HSL Color Mixer in Colour tab
+const hslBox = document.createElement('div');
+hslBox.className = 'hsl-box';
+hslBox.innerHTML = `
+  <div class="hsl-head">
+    <span>HSL Colour Mixer — <span id="hslBandLabel">Red</span></span>
+    <button id="hslResetBtn" type="button">Reset band</button>
+  </div>
+  <div class="hsl-dots" id="hslDots"></div>
+  <div class="slider-row">
+    <div class="slider-head"><span>Hue</span><span id="val_hslH">0°</span></div>
+    <input type="range" id="p_hslH" min="-30" max="30" step="1" value="0">
+  </div>
+  <div class="slider-row">
+    <div class="slider-head"><span>Saturation</span><span id="val_hslS">0</span></div>
+    <input type="range" id="p_hslS" min="-100" max="100" step="1" value="0">
+  </div>
+  <div class="slider-row">
+    <div class="slider-head"><span>Luminance</span><span id="val_hslL">0</span></div>
+    <input type="range" id="p_hslL" min="-50" max="50" step="1" value="0">
+  </div>
+`;
+$('tab-colour').append(hslBox);
+
+HSL_BANDS.forEach(b => {
+  const dot = document.createElement('button');
+  dot.type = 'button';
+  dot.className = 'hsl-dot' + (b.id === activeHslBand ? ' active' : '');
+  dot.style.background = b.color;
+  dot.title = b.label;
+  dot.dataset.band = b.id;
+  dot.onclick = () => {
+    activeHslBand = b.id;
+    syncHslUI();
+  };
+  $('hslDots').append(dot);
+});
+
+function syncHslUI() {
+  const band = HSL_BANDS.find(b => b.id === activeHslBand) || HSL_BANDS[0];
+  $('hslBandLabel').textContent = band.label;
+  const cur = params.hsl[band.id];
+  $('p_hslH').value = cur.h; $('val_hslH').textContent = cur.h + '°';
+  $('p_hslS').value = cur.s; $('val_hslS').textContent = cur.s;
+  $('p_hslL').value = cur.l; $('val_hslL').textContent = cur.l;
+  document.querySelectorAll('.hsl-dot').forEach(dot => {
+    const id = dot.dataset.band;
+    const v = params.hsl[id];
+    dot.classList.toggle('active', id === activeHslBand);
+    dot.classList.toggle('edited', v.h !== 0 || v.s !== 0 || v.l !== 0);
+  });
+}
+
+['H', 'S', 'L'].forEach(axis => {
+  const key = axis.toLowerCase();
+  $('p_hsl' + axis).oninput = e => {
+    const val = +e.target.value;
+    params.hsl[activeHslBand][key] = val;
+    $('val_hsl' + axis).textContent = val + (axis === 'H' ? '°' : '');
+    syncHslUI();
+    draw();
+  };
+});
+
+$('hslResetBtn').onclick = () => {
+  params.hsl[activeHslBand] = { h: 0, s: 0, l: 0 };
+  syncHslUI();
+  draw();
+};
+
 function syncSliders() {
   ALL_SLIDERS.forEach(([k]) => {
     const i = $('p_' + k);
@@ -316,6 +413,7 @@ function syncSliders() {
       ? (+params[k]).toFixed(2)
       : Math.round(params[k]) + (isHue ? '°' : '');
   });
+  syncHslUI();
 }
 
 // Tab switching
@@ -335,6 +433,36 @@ function h2rgb(h) {
   h = (((h % 360) + 360) % 360) / 60;
   const x = 1 - Math.abs(h % 2 - 1);
   return [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6];
+}
+
+function rgb2hsl(r, g, b) {
+  const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+  const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+  const l = (mx + mn) * 0.5;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let h;
+  if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+function hsl2rgb(h, s, l) {
+  if (s <= 0) return [l, l, l];
+  h = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = l - c * 0.5;
+  let r1, g1, b1;
+  if (h < 60) { r1 = c; g1 = x; b1 = 0; }
+  else if (h < 120) { r1 = x; g1 = c; b1 = 0; }
+  else if (h < 180) { r1 = 0; g1 = c; b1 = x; }
+  else if (h < 240) { r1 = 0; g1 = x; b1 = c; }
+  else if (h < 300) { r1 = x; g1 = 0; b1 = c; }
+  else { r1 = c; g1 = 0; b1 = x; }
+  return [r1 + m, g1 + m, b1 + m];
 }
 
 // Upgraded grading pipeline: black/white stretch, exposure, WB, highlights/shadows, S-curve, matte fade, vibrance, 3-way split tone, vignette
@@ -362,6 +490,19 @@ function apply(src, p, s) {
 
   const cx = w * 0.5, cy = h * 0.5;
   const maxDistSq = cx * cx + cy * cy || 1;
+
+  // Precompute active HSL bands so unused pixels skip HSL work
+  const activeHsl = [];
+  if (!isBW && p.hsl) {
+    for (let k = 0; k < HSL_BANDS.length; k++) {
+      const b = HSL_BANDS[k];
+      const v = p.hsl[b.id];
+      if (v && (v.h !== 0 || v.s !== 0 || v.l !== 0)) {
+        activeHsl.push({ center: b.center, width: b.width, h: v.h, s: v.s / 100, l: v.l / 100 });
+      }
+    }
+  }
+  const hasHsl = activeHsl.length > 0;
 
   for (let i = 0; i < n; i += 4) {
     const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
@@ -428,6 +569,35 @@ function apply(src, p, s) {
     r += (sc[0] - 0.5) * sa * sw + (mc[0] - 0.5) * ma * mw + (hc[0] - 0.5) * ha * hw;
     g += (sc[1] - 0.5) * sa * sw + (mc[1] - 0.5) * ma * mw + (hc[1] - 0.5) * ha * hw;
     b += (sc[2] - 0.5) * sa * sw + (mc[2] - 0.5) * ma * mw + (hc[2] - 0.5) * ha * hw;
+
+    // 8-Band HSL Colour Mixer
+    if (hasHsl) {
+      const rc = r < 0 ? 0 : (r > 1 ? 1 : r);
+      const gc = g < 0 ? 0 : (g > 1 ? 1 : g);
+      const bc = b < 0 ? 0 : (b > 1 ? 1 : b);
+      let [hh, ss, ll] = rgb2hsl(rc, gc, bc);
+      if (ss > 0.03) {
+        const satGate = ss < 0.15 ? (ss - 0.03) / 0.12 : 1;
+        let dh = 0, ds = 0, dl = 0;
+        for (let k = 0; k < activeHsl.length; k++) {
+          const band = activeHsl[k];
+          let dist = Math.abs(hh - band.center);
+          if (dist > 180) dist = 360 - dist;
+          if (dist < band.width) {
+            const wgt = (1 - dist / band.width) * satGate;
+            dh += band.h * wgt;
+            ds += band.s * wgt;
+            dl += band.l * wgt;
+          }
+        }
+        if (dh !== 0 || ds !== 0 || dl !== 0) {
+          hh = (hh + dh + 360) % 360;
+          ss = clamp(ss * (1 + ds), 0, 1);
+          ll = clamp(ll + dl * (1 - Math.abs(2 * ll - 1)) * 0.45, 0, 1);
+          [r, g, b] = hsl2rgb(hh, ss, ll);
+        }
+      }
+    }
 
     // Radial Vignette
     if (vig !== 0) {
