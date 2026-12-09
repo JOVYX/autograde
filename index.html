@@ -1024,10 +1024,20 @@ function apply(src, p, s) {
     if (hasGCurve) g = lutG[(g * 255) | 0];
     if (hasBCurve) b = lutB[(b * 255) | 0];
 
+    // Luminance-preserving Highlights & Shadows roll-off (preserves color/hue)
     const L = 0.299 * r + 0.587 * g + 0.114 * b;
     const iL = 1 - L, sw = iL * iL, hw = L * L, mw = 4 * L * iL;
-    const toneShift = sh * sw + hi * hw;
-    r += toneShift; g += toneShift; b += toneShift;
+    const swTone = Math.pow(iL, 2.4), hwTone = Math.pow(L, 2.4);
+    const toneShift = sh * swTone + hi * hwTone;
+    if (L > 0.001 && toneShift !== 0) {
+      const targetL = clamp(L + toneShift, 0, 1);
+      const ratio = targetL / L;
+      // Blend 80% luminance-ratio + 20% soft lift so deep blacks can still open cleanly
+      const lift = toneShift * 0.2;
+      r = r * (0.2 + 0.8 * ratio) + lift;
+      g = g * (0.2 + 0.8 * ratio) + lift;
+      b = b * (0.2 + 0.8 * ratio) + lift;
+    }
 
     if (ct !== 0) {
       const sCurve = v => {
@@ -1156,15 +1166,8 @@ function analyzeImage(imgData) {
   };
 }
 
-// Automatically choose the style that best fits the photo's histogram & tonal balance
+// Restrained, photographer-grade Auto-Best: clean exposure, highlight protection, shadow detail, and gentle tone—never heavy filters
 function pickBestStyle(stats) {
-  if (stats.p50 < 82 && stats.coolRatio > stats.warmRatio) return 'CineStill 800T';
-  if (stats.p50 < 82) return 'Moody Noir';
-  if (stats.p50 > 158 && stats.clippedPct < 3) return 'Bright & Airy';
-  if (stats.warmRatio > 0.28 && stats.avgSat > 0.26) return 'Golden Hour';
-  if (stats.warmRatio > 0.16 && stats.p50 >= 95 && stats.p50 <= 155) return 'Kodak Portra';
-  if (stats.coolRatio > 0.24 && stats.spread > 130) return 'Teal & Orange';
-  if (stats.avgSat > 0.34 && stats.spread > 140) return 'Fuji Velvia';
   return 'Natural';
 }
 
@@ -1206,173 +1209,158 @@ function computeAutoGrade(stats, styleId) {
   const st = STYLES.find(s => s.id === styleId) || STYLES[0];
   const notes = [];
 
-  if (stats.p01 > 10) p.blackPt = Math.min(18, stats.p01 - 4);
-  if (stats.p99 < 242) p.whitePt = Math.max(230, stats.p99 + 6);
+  // 1. Gentle black/white anchor only when truly washed out (never clip)
+  if (stats.p01 > 14) p.blackPt = Math.min(12, stats.p01 - 6);
+  if (stats.p99 < 236) p.whitePt = Math.max(236, stats.p99 + 8);
 
+  // 2. Restrained exposure: nudge toward balanced midtone, strictly protecting highlights
   const midDiff = (st.targetMid - stats.p50) / 255;
-  let exp = midDiff * 1.75;
-  if (exp > 0 && stats.p99 > 235) exp = Math.min(exp, (250 - stats.p99) / 55);
-  p.exposure = clamp(Math.round(exp * 20) / 20, -1.1, 1.1);
-  if (Math.abs(p.exposure) >= 0.15) notes.push(`${p.exposure > 0 ? '+' : ''}${p.exposure.toFixed(2)} EV`);
+  let exp = midDiff * 1.15;
+  if (exp > 0 && stats.p99 > 232) exp = Math.min(exp, (246 - stats.p99) / 70);
+  p.exposure = clamp(Math.round(exp * 20) / 20, -0.75, 0.75);
+  if (Math.abs(p.exposure) >= 0.10) notes.push(`${p.exposure > 0 ? '+' : ''}${p.exposure.toFixed(2)} EV`);
 
-  p.temp = clamp(Math.round((stats.bRatio - stats.rRatio) * 75), -24, 24);
-  p.tint = clamp(Math.round((stats.gRatio - (stats.rRatio + stats.bRatio) / 2) * 55), -14, 14);
+  // 3. Ultra-conservative WB so intentional golden hour / cool night lighting is preserved
+  p.temp = clamp(Math.round((stats.bRatio - stats.rRatio) * 28), -10, 10);
+  p.tint = clamp(Math.round((stats.gRatio - (stats.rRatio + stats.bRatio) / 2) * 22), -6, 6);
 
-  if (stats.clippedPct > 1.2 || stats.p99 > 245) {
-    p.highlights = clamp(Math.round(-16 - stats.clippedPct * 3), -55, -12);
+  // 4. Clean highlight roll-off & shadow recovery
+  if (stats.clippedPct > 0.8 || stats.p99 > 240) {
+    p.highlights = clamp(Math.round(-14 - stats.clippedPct * 2.5), -42, -10);
     notes.push('highlight recovery');
   }
-  if (stats.crushedPct > 2 || stats.p05 < 16) {
-    p.shadows = clamp(Math.round(16 + stats.crushedPct * 2.5), 12, 46);
-    notes.push('shadow lift');
+  if (stats.crushedPct > 2.5 || stats.p05 < 14) {
+    p.shadows = clamp(Math.round(12 + stats.crushedPct * 1.8), 8, 30);
+    notes.push('shadow detail');
   }
 
-  if (stats.spread < 135) p.contrast = clamp(Math.round((150 - stats.spread) * 0.35), 10, 30);
-  if (stats.avgSat < 0.25) p.vibrance += 16;
-
-  // Automatic filmic RGB Tone Curve based on histogram dynamic range
-  if (stats.spread < 135) {
-    p.curves.rgb = [
-      { x: 0, y: 0 },
-      { x: 0.25, y: 0.21 },
-      { x: 0.75, y: 0.80 },
-      { x: 1, y: 1 }
-    ];
-    notes.push('S-curve');
-  } else if (stats.clippedPct > 1.5) {
-    p.curves.rgb = [
-      { x: 0, y: 0 },
-      { x: 0.25, y: 0.25 },
-      { x: 0.78, y: 0.76 },
-      { x: 1, y: 0.97 }
-    ];
+  // 5. Gentle contrast & vibrance (never double-stack S-curve + contrast + dehaze)
+  if (stats.spread < 125) {
+    p.contrast = clamp(Math.round((138 - stats.spread) * 0.25), 6, 18);
+    notes.push('tone balance');
   }
-  // Auto dehaze for hazy/washed-out black floors
-  if (stats.p01 > 16 && stats.spread < 140) {
-    p.dehaze = clamp(Math.round((stats.p01 - 10) * 0.9), 8, 28);
-    notes.push('dehaze');
-  }
+  if (stats.avgSat < 0.22) p.vibrance = 10;
 
   switch (styleId) {
     case 'Natural':
-      p.contrast = clamp(p.contrast + 12, -40, 60);
-      p.vibrance = clamp(p.vibrance + 18, -40, 70);
-      p.clarity = 12; p.sharpness = 18;
-      p.vignette = 10;
+      p.contrast = clamp(p.contrast + 4, -40, 60);
+      p.vibrance = clamp(p.vibrance + 8, -40, 70);
+      if (stats.p01 > 20 && stats.spread < 115) {
+        p.dehaze = clamp(Math.round((stats.p01 - 14) * 0.5), 4, 14);
+        notes.push('subtle dehaze');
+      }
       break;
     case 'Kodak Portra':
-      p.temp = clamp(p.temp + 14, -60, 60);
-      p.tint = clamp(p.tint + 4, -30, 30);
-      p.contrast = clamp(p.contrast + 10, -40, 60);
-      p.highlights = clamp(p.highlights - 16, -70, 50);
-      p.shadows = clamp(p.shadows + 14, -50, 70);
-      p.fade = 10; p.glow = 14;
-      p.vibrance = clamp(p.vibrance + 14, -40, 70);
-      p.saturation = -4;
-      p.hueS = 160; p.shadowAmt = 14;
-      p.hueM = 36; p.midAmt = 18;
-      p.hueH = 44; p.highlightAmt = 20;
-      p.vignette = 14;
+      p.temp = clamp(p.temp + 9, -60, 60);
+      p.tint = clamp(p.tint + 3, -30, 30);
+      p.contrast = clamp(p.contrast + 6, -40, 60);
+      p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.fade = 6;
+      p.vibrance = clamp(p.vibrance + 10, -40, 70);
+      p.saturation = -3;
+      p.hueS = 160; p.shadowAmt = 9;
+      p.hueM = 36; p.midAmt = 11;
+      p.hueH = 44; p.highlightAmt = 12;
       break;
     case 'CineStill 800T':
-      p.temp = clamp(p.temp - 16, -60, 60);
-      p.contrast = clamp(p.contrast + 22, -40, 60);
-      p.highlights = clamp(p.highlights - 14, -70, 50);
-      p.fade = 8; p.glow = 26;
-      p.vibrance = clamp(p.vibrance + 12, -40, 70);
-      p.hueS = 198; p.shadowAmt = 34;
-      p.hueM = 205; p.midAmt = 12;
-      p.hueH = 30; p.highlightAmt = 28;
-      p.vignette = 24;
+      p.temp = clamp(p.temp - 11, -60, 60);
+      p.contrast = clamp(p.contrast + 12, -40, 60);
+      p.highlights = clamp(p.highlights - 10, -70, 50);
+      p.fade = 5; p.glow = 12;
+      p.vibrance = clamp(p.vibrance + 8, -40, 70);
+      p.hueS = 198; p.shadowAmt = 20;
+      p.hueM = 205; p.midAmt = 8;
+      p.hueH = 30; p.highlightAmt = 16;
+      p.vignette = 14;
       break;
     case 'Teal & Orange':
-      p.contrast = clamp(p.contrast + 24, -40, 60);
-      p.highlights = clamp(p.highlights - 18, -70, 50);
-      p.shadows = clamp(p.shadows + 10, -50, 70);
-      p.vibrance = clamp(p.vibrance + 22, -40, 70);
-      p.saturation = -6; p.clarity = 18; p.dehaze = 12;
-      p.hueS = 192; p.shadowAmt = 38;
-      p.hueM = 34; p.midAmt = 16;
-      p.hueH = 32; p.highlightAmt = 30;
-      p.vignette = 22;
+      p.contrast = clamp(p.contrast + 14, -40, 60);
+      p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.shadows = clamp(p.shadows + 8, -50, 70);
+      p.vibrance = clamp(p.vibrance + 14, -40, 70);
+      p.saturation = -4;
+      p.hueS = 192; p.shadowAmt = 22;
+      p.hueM = 34; p.midAmt = 10;
+      p.hueH = 32; p.highlightAmt = 18;
+      p.vignette = 12;
       break;
     case 'Golden Hour':
-      p.temp = clamp(p.temp + 24, -60, 60);
-      p.contrast = clamp(p.contrast + 12, -40, 60);
-      p.highlights = clamp(p.highlights - 20, -70, 50);
-      p.shadows = clamp(p.shadows + 16, -50, 70);
-      p.vibrance = clamp(p.vibrance + 24, -40, 70);
-      p.glow = 22;
-      p.hueS = 28; p.shadowAmt = 18;
-      p.hueM = 38; p.midAmt = 24;
-      p.hueH = 44; p.highlightAmt = 30;
-      p.vignette = 16;
+      p.temp = clamp(p.temp + 16, -60, 60);
+      p.contrast = clamp(p.contrast + 8, -40, 60);
+      p.highlights = clamp(p.highlights - 14, -70, 50);
+      p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.vibrance = clamp(p.vibrance + 14, -40, 70);
+      p.glow = 10;
+      p.hueS = 28; p.shadowAmt = 10;
+      p.hueM = 38; p.midAmt = 14;
+      p.hueH = 44; p.highlightAmt = 18;
       break;
     case 'Fuji Velvia':
-      p.contrast = clamp(p.contrast + 28, -40, 60);
-      p.vibrance = clamp(p.vibrance + 36, -40, 70);
-      p.saturation = 14; p.clarity = 22; p.dehaze = 16; p.sharpness = 24;
-      p.highlights = clamp(p.highlights - 10, -70, 50);
-      p.hueS = 220; p.shadowAmt = 14;
-      p.hueH = 48; p.highlightAmt = 10;
-      p.vignette = 20;
+      p.contrast = clamp(p.contrast + 16, -40, 60);
+      p.vibrance = clamp(p.vibrance + 22, -40, 70);
+      p.saturation = 8; p.clarity = 10;
+      p.highlights = clamp(p.highlights - 8, -70, 50);
+      p.hueS = 220; p.shadowAmt = 8;
+      p.hueH = 48; p.highlightAmt = 6;
+      p.vignette = 10;
       break;
     case 'Moody Noir':
-      p.contrast = clamp(p.contrast + 26, -40, 60);
-      p.highlights = clamp(p.highlights - 26, -70, 50);
-      p.shadows = clamp(p.shadows - 18, -50, 70);
-      p.fade = 6; p.clarity = 24; p.dehaze = 14;
-      p.saturation = -28;
-      p.vibrance = 10;
-      p.hueS = 215; p.shadowAmt = 26;
-      p.hueM = 210; p.midAmt = 12;
-      p.vignette = 38;
+      p.contrast = clamp(p.contrast + 16, -40, 60);
+      p.highlights = clamp(p.highlights - 18, -70, 50);
+      p.shadows = clamp(p.shadows - 12, -50, 70);
+      p.fade = 5; p.clarity = 12;
+      p.saturation = -20;
+      p.vibrance = 6;
+      p.hueS = 215; p.shadowAmt = 16;
+      p.hueM = 210; p.midAmt = 8;
+      p.vignette = 24;
       break;
     case 'Vintage 90s':
-      p.temp = clamp(p.temp + 10, -60, 60);
-      p.tint = clamp(p.tint + 5, -30, 30);
+      p.temp = clamp(p.temp + 7, -60, 60);
+      p.tint = clamp(p.tint + 3, -30, 30);
       p.contrast = clamp(p.contrast - 4, -40, 60);
-      p.fade = 22; p.glow = 16; p.texture = -12;
-      p.saturation = -14;
-      p.vibrance = 12;
-      p.hueS = 260; p.shadowAmt = 18;
-      p.hueM = 42; p.midAmt = 16;
-      p.hueH = 48; p.highlightAmt = 20;
-      p.vignette = 18;
+      p.fade = 15; p.glow = 8;
+      p.saturation = -10;
+      p.vibrance = 8;
+      p.hueS = 260; p.shadowAmt = 12;
+      p.hueM = 42; p.midAmt = 10;
+      p.hueH = 48; p.highlightAmt = 14;
+      p.vignette = 10;
       break;
     case 'Bright & Airy':
-      p.shadows = clamp(p.shadows + 32, -50, 70);
-      p.highlights = clamp(p.highlights - 16, -70, 50);
-      p.contrast = clamp(p.contrast - 8, -40, 60);
-      p.fade = 8; p.glow = 18;
-      p.vibrance = clamp(p.vibrance + 14, -40, 70);
-      p.saturation = -6;
-      p.hueH = 42; p.highlightAmt = 18;
+      p.shadows = clamp(p.shadows + 22, -50, 70);
+      p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.contrast = clamp(p.contrast - 6, -40, 60);
+      p.fade = 6; p.glow = 8;
+      p.vibrance = clamp(p.vibrance + 10, -40, 70);
+      p.saturation = -4;
+      p.hueH = 42; p.highlightAmt = 12;
       break;
     case 'Cyber Neon':
-      p.temp = clamp(p.temp - 12, -60, 60);
-      p.tint = clamp(p.tint + 12, -30, 30);
-      p.contrast = clamp(p.contrast + 28, -40, 60);
-      p.vibrance = clamp(p.vibrance + 32, -40, 70);
-      p.clarity = 20; p.glow = 24;
-      p.hueS = 275; p.shadowAmt = 36;
-      p.hueM = 230; p.midAmt = 14;
-      p.hueH = 182; p.highlightAmt = 34;
-      p.vignette = 28;
+      p.temp = clamp(p.temp - 8, -60, 60);
+      p.tint = clamp(p.tint + 8, -30, 30);
+      p.contrast = clamp(p.contrast + 18, -40, 60);
+      p.vibrance = clamp(p.vibrance + 20, -40, 70);
+      p.clarity = 10; p.glow = 14;
+      p.hueS = 275; p.shadowAmt = 24;
+      p.hueM = 230; p.midAmt = 10;
+      p.hueH = 182; p.highlightAmt = 22;
+      p.vignette = 16;
       break;
     case 'B&W Silver':
-      p.bw = 1; p.clarity = 28; p.sharpness = 25; p.dehaze = 12;
-      p.contrast = clamp(p.contrast + 34, -40, 60);
-      p.highlights = clamp(p.highlights - 12, -70, 50);
-      p.vignette = 26;
+      p.bw = 1; p.clarity = 14; p.sharpness = 14;
+      p.contrast = clamp(p.contrast + 22, -40, 60);
+      p.highlights = clamp(p.highlights - 10, -70, 50);
+      p.vignette = 16;
       break;
     case 'B&W Matte':
-      p.bw = 1; p.texture = 10;
-      p.contrast = clamp(p.contrast + 14, -40, 60);
-      p.shadows = clamp(p.shadows + 14, -50, 70);
-      p.fade = 18;
-      p.hueH = 42; p.highlightAmt = 10;
-      p.vignette = 16;
+      p.bw = 1;
+      p.contrast = clamp(p.contrast + 10, -40, 60);
+      p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.fade = 14;
+      p.hueH = 42; p.highlightAmt = 8;
+      p.vignette = 10;
       break;
   }
 
