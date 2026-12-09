@@ -1683,6 +1683,33 @@ $('dlBtn').onclick = () => {
 
 $('savePhotosBtn').onclick = async () => {
   if (!exportBlob) return;
+
+  // Native iOS/Android Capacitor 1-tap direct save to Photo Library
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Media) {
+    try {
+      $('savePhotosBtn').disabled = true;
+      $('savePhotosBtn').textContent = 'Saving…';
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(exportBlob);
+      });
+      await window.Capacitor.Plugins.Media.savePhoto({ path: dataUrl });
+      $('savePhotosBtn').textContent = 'Saved to Photos ✓';
+      $('exportMeta').textContent = 'Saved directly to your Photo Library.';
+      setTimeout(() => {
+        $('savePhotosBtn').textContent = 'Save to Photos';
+        $('savePhotosBtn').disabled = false;
+      }, 1800);
+      return;
+    } catch (err) {
+      $('savePhotosBtn').textContent = 'Save to Photos';
+      $('savePhotosBtn').disabled = false;
+    }
+  }
+
+  // Mobile web fallback: iOS/Android Share Sheet -> Save Image
   const file = new File([exportBlob], exportName, { type: 'image/jpeg' });
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {

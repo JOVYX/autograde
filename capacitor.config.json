@@ -1,0 +1,11 @@
+{
+  "appId": "com.jovyx.autograde",
+  "appName": "AutoGrade",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}
