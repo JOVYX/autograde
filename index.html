@@ -214,7 +214,7 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
         <div class="tab-pane active" id="tab-styles">
           <div class="styles-grid" id="stylesGrid"></div>
           <div class="auto-row">
-            <button class="primary" id="autoBtn" disabled style="flex:1">Auto grade</button>
+            <button class="primary" id="autoBtn" disabled style="flex:1">Auto best</button>
           </div>
           <div class="slider-row">
             <div class="slider-head"><span>Strength</span><span class="slider-val" id="vs">100%</span></div>
@@ -1115,6 +1115,7 @@ function analyzeImage(imgData) {
   const d = imgData.data;
   const histR = new Uint32Array(256), histG = new Uint32Array(256), histB = new Uint32Array(256), histL = new Uint32Array(256);
   let count = 0, sumLinR = 0, sumLinG = 0, sumLinB = 0, sumSat = 0, clippedHigh = 0, crushedLow = 0;
+  let warmPx = 0, coolPx = 0;
 
   for (let i = 0; i < d.length; i += 8) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
@@ -1125,6 +1126,8 @@ function analyzeImage(imgData) {
     if (l <= 8) crushedLow++;
     if (l > 24 && l < 232) {
       sumLinR += toLin[r]; sumLinG += toLin[g]; sumLinB += toLin[b];
+      if (r > b + 18 && r > g) warmPx++;
+      else if (b > r + 15) coolPx++;
     }
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     if (mx > 0) sumSat += (mx - mn) / mx;
@@ -1147,8 +1150,22 @@ function analyzeImage(imgData) {
     clippedPct: (clippedHigh / count) * 100,
     crushedPct: (crushedLow / count) * 100,
     avgSat: sumSat / count,
+    warmRatio: warmPx / count,
+    coolRatio: coolPx / count,
     rRatio: avgR / avgGray, gRatio: avgG / avgGray, bRatio: avgB / avgGray
   };
+}
+
+// Automatically choose the style that best fits the photo's histogram & tonal balance
+function pickBestStyle(stats) {
+  if (stats.p50 < 82 && stats.coolRatio > stats.warmRatio) return 'CineStill 800T';
+  if (stats.p50 < 82) return 'Moody Noir';
+  if (stats.p50 > 158 && stats.clippedPct < 3) return 'Bright & Airy';
+  if (stats.warmRatio > 0.28 && stats.avgSat > 0.26) return 'Golden Hour';
+  if (stats.warmRatio > 0.16 && stats.p50 >= 95 && stats.p50 <= 155) return 'Kodak Portra';
+  if (stats.coolRatio > 0.24 && stats.spread > 130) return 'Teal & Orange';
+  if (stats.avgSat > 0.34 && stats.spread > 140) return 'Fuji Velvia';
+  return 'Natural';
 }
 
 function drawHistogram(stats) {
@@ -1212,6 +1229,29 @@ function computeAutoGrade(stats, styleId) {
 
   if (stats.spread < 135) p.contrast = clamp(Math.round((150 - stats.spread) * 0.35), 10, 30);
   if (stats.avgSat < 0.25) p.vibrance += 16;
+
+  // Automatic filmic RGB Tone Curve based on histogram dynamic range
+  if (stats.spread < 135) {
+    p.curves.rgb = [
+      { x: 0, y: 0 },
+      { x: 0.25, y: 0.21 },
+      { x: 0.75, y: 0.80 },
+      { x: 1, y: 1 }
+    ];
+    notes.push('S-curve');
+  } else if (stats.clippedPct > 1.5) {
+    p.curves.rgb = [
+      { x: 0, y: 0 },
+      { x: 0.25, y: 0.25 },
+      { x: 0.78, y: 0.76 },
+      { x: 1, y: 0.97 }
+    ];
+  }
+  // Auto dehaze for hazy/washed-out black floors
+  if (stats.p01 > 16 && stats.spread < 140) {
+    p.dehaze = clamp(Math.round((stats.p01 - 10) * 0.9), 8, 28);
+    notes.push('dehaze');
+  }
 
   switch (styleId) {
     case 'Natural':
@@ -1368,9 +1408,15 @@ function draw() {
   });
 }
 
-function runAutoGrade() {
+function runAutoGrade(pickBest = false) {
   if (!orig) return;
   const stats = analyzeImage(orig);
+  if (pickBest) {
+    currentStyle = pickBestStyle(stats);
+    document.querySelectorAll('.style-card').forEach(c => {
+      c.classList.toggle('active', c.dataset.style === currentStyle);
+    });
+  }
   const res = computeAutoGrade(stats, currentStyle);
   params = res.params;
   syncSliders();
@@ -1408,7 +1454,7 @@ async function load(f) {
   ['autoBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
 
   renderPresetThumbnails();
-  runAutoGrade();
+  runAutoGrade(true);
 }
 
 $('drop').onclick = () => $('file').click();
@@ -1441,7 +1487,7 @@ $('vs').onclick = () => {
   draw();
 };
 
-$('autoBtn').onclick = runAutoGrade;
+$('autoBtn').onclick = () => runAutoGrade(true);
 
 $('resetBtn').onclick = () => {
   if (!orig) return;
