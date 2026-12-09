@@ -29,8 +29,21 @@
   --hairline:rgba(255,255,255,.08);
   color-scheme:dark;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+html,body{
+  margin:0;padding:0;
+  background:var(--canvas);color:var(--ink);
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;
+}
 
 /* App Shell */
 .app{display:flex;flex-direction:column;height:100dvh;max-width:1360px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);background:var(--canvas)}
@@ -38,11 +51,11 @@ html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink);font:14px
 /* Topbar */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--chrome);border-bottom:1px solid var(--hairline);flex-shrink:0}
 .brand{display:flex;align-items:center;gap:9px}
-.brand img{width:24px;height:24px;border-radius:6px}
+.brand img{width:24px;height:24px;border-radius:6px;pointer-events:none}
 .brand h1{font-size:16px;margin:0;letter-spacing:-.25px;font-weight:600}
 .top-actions{display:flex;gap:6px;align-items:center}
 
-button{font:inherit;border-radius:9px;border:1px solid var(--hairline);background:var(--control);color:var(--ink);padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;transition:opacity .15s,transform .1s,background .15s}
+button{font:inherit;border-radius:9px;border:1px solid var(--hairline);background:var(--control);color:var(--ink);padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;transition:opacity .15s,transform .1s,background .15s;touch-action:manipulation}
 button:active:not(:disabled){transform:scale(.97)}
 button.primary{background:var(--accent);border-color:var(--accent);color:#111114;font-weight:600}
 button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
@@ -56,9 +69,9 @@ button:disabled{opacity:.35;cursor:default}
 }
 
 /* Darkroom Photo Stage */
-.stage{position:relative;flex:1;min-height:240px;display:flex;align-items:center;justify-content:center;background:var(--canvas);overflow:hidden;touch-action:none;user-select:none;padding:8px}
-#cv{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:none;border-radius:2px}
-.drop{text-align:center;color:var(--muted);cursor:pointer;padding:44px 24px;width:calc(100% - 32px);max-width:380px;border:1px dashed rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
+.stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;background:var(--canvas);overflow:hidden;touch-action:none;padding:8px}
+#cv{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:none;border-radius:2px;touch-action:none}
+.drop{text-align:center;color:var(--muted);cursor:pointer;padding:40px 24px;width:calc(100% - 32px);max-width:380px;border:1px dashed rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
 .drop:hover,.stage.dragover .drop{border-color:var(--accent);background:var(--accent-soft)}
 .drop-icon{width:36px;height:36px;margin:0 auto 10px;color:var(--accent);opacity:.9}
 .drop b{color:var(--ink);display:block;font-size:15px;font-weight:600;margin-bottom:4px}
@@ -68,17 +81,17 @@ button:disabled{opacity:.35;cursor:default}
 .stage-cmp{position:absolute;bottom:12px;right:12px;background:rgba(17,17,20,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:11.5px;font-weight:500;padding:6px 11px;border-radius:999px;border:1px solid var(--hairline);display:none}
 
 /* Inspector */
-.inspector{display:flex;flex-direction:column;background:var(--chrome);border-top:1px solid var(--hairline);flex-shrink:0;max-height:46dvh}
+.inspector{display:flex;flex-direction:column;background:var(--chrome);border-top:1px solid var(--hairline);flex-shrink:0;max-height:47dvh}
 @media(min-width:860px){
-  .inspector{width:364px;max-height:none;border-top:none;border-left:1px solid var(--hairline)}
+  .inspector{width:376px;max-height:none;border-top:none;border-left:1px solid var(--hairline)}
 }
 
-.panel-scroll{flex:1;overflow-y:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
+.panel-scroll{flex:1;overflow-y:auto;padding:12px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .tab-pane{display:none}
 .tab-pane.active{display:block}
 
 /* Filmstrip Presets with Live Thumbnails */
-.styles-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.styles-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .styles-grid::-webkit-scrollbar{display:none}
 @media(min-width:860px){
   .styles-grid{display:grid;grid-template-columns:repeat(3,1fr);overflow-x:visible;gap:8px}
@@ -87,7 +100,7 @@ button:disabled{opacity:.35;cursor:default}
 @media(min-width:860px){.style-card{width:auto}}
 .style-card.active{border-color:var(--accent);background:var(--accent-soft)}
 .thumb-wrap{width:100%;aspect-ratio:1/1;border-radius:7px;overflow:hidden;margin-bottom:5px;position:relative;background:#222}
-.thumb-wrap canvas{width:100%;height:100%;object-fit:cover;display:none}
+.thumb-wrap canvas{width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
 .thumb-swatch{width:100%;height:100%}
 .style-name{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .style-card.active .style-name{color:var(--ink);font-weight:600}
@@ -103,39 +116,56 @@ button:disabled{opacity:.35;cursor:default}
 .slider-val{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500;cursor:pointer;padding:1px 5px;border-radius:4px}
 .slider-val:hover{background:var(--control)}
 
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome);margin-top:-6.5px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 input[type=range]:active::-webkit-slider-thumb{background:var(--accent);transform:scale(1.12)}
 input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--ink);border:2px solid var(--chrome)}
 
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* Colour Wheels (3-Way Grading) */
+.wheels-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--hairline)}
+.section-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;margin-bottom:8px}
+.section-head button{padding:3px 9px;font-size:11px;border-radius:6px}
+.wheels-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wheel-item{text-align:center}
+.wheel-cv{width:92px;height:92px;max-width:100%;aspect-ratio:1/1;border-radius:50%;display:block;margin:0 auto 4px;cursor:crosshair;touch-action:none}
+.wheel-label{font-size:11px;color:var(--muted);font-weight:500}
 
 /* HSL Color Mixer */
 .hsl-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--hairline)}
-.hsl-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;margin-bottom:10px}
-.hsl-head button{padding:3px 9px;font-size:11px;border-radius:6px}
 .hsl-dots{display:flex;justify-content:space-between;gap:4px;margin-bottom:10px}
 .hsl-dot{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex-shrink:0;transition:transform .12s,border-color .12s}
 .hsl-dot.active{border-color:#fff;transform:scale(1.14)}
 .hsl-dot.edited::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent)}
 
+/* Tone Curves */
+.curve-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.curve-pills{display:flex;gap:4px}
+.curve-pill{padding:4px 10px;font-size:11.5px;border-radius:7px;background:var(--control);border:1px solid var(--hairline);color:var(--muted)}
+.curve-pill.active{color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
+.curve-pill[data-ch="r"].active{border-color:#ef4444;color:#fca5a5}
+.curve-pill[data-ch="g"].active{border-color:#22c55e;color:#86efac}
+.curve-pill[data-ch="b"].active{border-color:#3b82f6;color:#93c5fd}
+.curve-wrap{background:var(--control);border:1px solid var(--hairline);border-radius:10px;padding:8px}
+#curveCv{width:100%;height:190px;display:block;border-radius:6px;cursor:crosshair;touch-action:none}
+.curve-tip{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+
 /* Histogram */
 .hist-box{background:var(--control);border:1px solid var(--hairline);border-radius:10px;padding:10px}
 .hist-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
-#hist{width:100%;height:94px;display:block;border-radius:4px}
+#hist{width:100%;height:96px;display:block;border-radius:4px}
 .stats{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
 .stats span{flex:1;text-align:center;background:var(--chrome);padding:4px 6px;border-radius:6px;border:1px solid var(--hairline)}
 
-/* Bottom Nav */
-.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--chrome);border-top:1px solid var(--hairline);padding:4px 8px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+/* Bottom Nav (6 compact tabs) */
+.bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--chrome);border-top:1px solid var(--hairline);padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
 @media(min-width:860px){
-  .bottom-nav{padding:6px 8px;order:-1;border-top:none;border-bottom:1px solid var(--hairline)}
+  .bottom-nav{padding:6px 6px;order:-1;border-top:none;border-bottom:1px solid var(--hairline)}
 }
-.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:none;color:var(--muted);padding:6px 4px;border-radius:8px;font-size:11px;font-weight:500}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:none;color:var(--muted);padding:6px 2px;border-radius:8px;font-size:10.5px;font-weight:500}
 .nav-btn.active{color:var(--accent);font-weight:600}
-.nav-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* Export Sheet Modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
@@ -145,7 +175,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sheet-head h2{margin:0;font-size:16px;font-weight:600}
 .sheet-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:10px}
-.sheet-preview{width:100%;max-height:42dvh;object-fit:contain;border-radius:10px;background:var(--canvas);display:block;margin-bottom:10px;-webkit-touch-callout:default}
+.sheet-preview{width:100%;max-height:42dvh;object-fit:contain;border-radius:10px;background:var(--canvas);display:block;margin-bottom:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .sheet-tip{font-size:12px;color:var(--muted);text-align:center;margin:0 0 12px;line-height:1.4}
 .sheet-actions{display:flex;flex-direction:column;gap:8px}
 .sheet-actions button{width:100%;padding:11px;font-size:14px}
@@ -196,8 +226,28 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         <!-- LIGHT TAB -->
         <div class="tab-pane" id="tab-light"></div>
 
+        <!-- CURVES TAB -->
+        <div class="tab-pane" id="tab-curves">
+          <div class="curve-bar">
+            <div class="curve-pills" id="curvePills">
+              <button type="button" class="curve-pill active" data-ch="rgb">RGB</button>
+              <button type="button" class="curve-pill" data-ch="r">Red</button>
+              <button type="button" class="curve-pill" data-ch="g">Green</button>
+              <button type="button" class="curve-pill" data-ch="b">Blue</button>
+            </div>
+            <button type="button" id="resetCurveBtn" style="padding:4px 9px;font-size:11px">Reset</button>
+          </div>
+          <div class="curve-wrap">
+            <canvas id="curveCv" width="320" height="190"></canvas>
+          </div>
+          <p class="curve-tip">Tap curve to add a point · Drag to shape · Double-tap point to remove.</p>
+        </div>
+
         <!-- COLOUR TAB -->
         <div class="tab-pane" id="tab-colour"></div>
+
+        <!-- EFFECTS TAB (Sharpness, Clarity, Texture, Dehaze, Glow) -->
+        <div class="tab-pane" id="tab-effects"></div>
 
         <!-- HISTOGRAM TAB -->
         <div class="tab-pane" id="tab-hist">
@@ -206,7 +256,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
               <span>RGB &amp; Luminance</span>
               <span id="histMode">Graded</span>
             </div>
-            <canvas id="hist" width="320" height="94"></canvas>
+            <canvas id="hist" width="320" height="96"></canvas>
             <div class="stats">
               <span id="stShad">Crush: —</span>
               <span id="stMid">Mid: —</span>
@@ -228,13 +278,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           Light
         </button>
+        <button class="nav-btn" data-tab="curves">
+          <svg viewBox="0 0 24 24"><path d="M3 20C8 20 8 4 21 4"/><path d="M3 20h18M3 4v16" opacity=".35"/></svg>
+          Curves
+        </button>
         <button class="nav-btn" data-tab="colour">
           <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
           Colour
         </button>
+        <button class="nav-btn" data-tab="effects">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9 12 2"/></svg>
+          Detail
+        </button>
         <button class="nav-btn" data-tab="hist">
           <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7m4 7V6m4 14v-9m4 9v-5"/></svg>
-          Histogram
+          Hist
         </button>
       </nav>
     </aside>
@@ -250,7 +308,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     </div>
     <div class="sheet-meta" id="exportMeta">Preparing JPEG…</div>
     <img class="sheet-preview" id="exportPreview" alt="Graded preview">
-    <p class="sheet-tip" id="exportTip">On iOS: tap <b>Save to Photos</b> (then <b>Save Image</b>), or press &amp; hold the photo above.</p>
+    <p class="sheet-tip">On iOS: tap <b>Save to Photos</b> (then <b>Save Image</b>), or press &amp; hold the photo above.</p>
     <div class="sheet-actions">
       <button class="primary" id="savePhotosBtn" disabled>Save to Photos</button>
       <button id="downloadFileBtn" disabled>Download JPEG file</button>
@@ -276,16 +334,15 @@ const COLOUR_SLIDERS = [
   ['temp', 'Temperature', -60, 60, 1],
   ['tint', 'Tint', -30, 30, 1],
   ['vibrance', 'Vibrance', -40, 70, 1],
-  ['saturation', 'Saturation', -50, 50, 1],
-  ['shadowAmt', 'Shadow tint', 0, 50, 1],
-  ['midAmt', 'Midtone tint', 0, 40, 1],
-  ['highlightAmt', 'Highlight tint', 0, 50, 1]
+  ['saturation', 'Saturation', -50, 50, 1]
 ];
 
-const HUE_SLIDERS = [
-  ['hueS', 'Shadow hue', 0, 360, 1],
-  ['hueM', 'Midtone hue', 0, 360, 1],
-  ['hueH', 'Highlight hue', 0, 360, 1]
+const EFFECTS_SLIDERS = [
+  ['sharpness', 'Sharpness', 0, 100, 1],
+  ['clarity', 'Clarity', -50, 80, 1],
+  ['texture', 'Texture', -50, 80, 1],
+  ['dehaze', 'Dehaze', -40, 80, 1],
+  ['glow', 'Glow', 0, 80, 1]
 ];
 
 const HSL_BANDS = [
@@ -299,7 +356,7 @@ const HSL_BANDS = [
   { id: 'magenta', label: 'Magenta', center: 320, width: 40, color: '#ec4899' }
 ];
 
-const ALL_SLIDERS = [...LIGHT_SLIDERS, ...COLOUR_SLIDERS, ...HUE_SLIDERS];
+const ALL_SLIDERS = [...LIGHT_SLIDERS, ...COLOUR_SLIDERS, ...EFFECTS_SLIDERS];
 
 const STYLES = [
   { id: 'Natural', name: 'Natural', swatch: 'linear-gradient(135deg,#64748b,#cbd5e1)', targetMid: 120 },
@@ -319,10 +376,13 @@ const STYLES = [
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
 const hcv = $('hist'), hctx = hcv.getContext('2d');
+const curveCv = $('curveCv'), curveCtx = curveCv.getContext('2d');
 
-let bmp = null, orig = null, thumbOrig = null, params = blank(), strength = 1, showOrig = false, fileName = 'photo';
+let bmp = null, orig = null, thumbOrig = null, lastStats = null;
+let params = blank(), strength = 1, showOrig = false, fileName = 'photo';
 let currentStyle = 'Natural';
 let activeHslBand = 'red';
+let activeCurveCh = 'rgb';
 let exportBlob = null, exportUrl = null, exportName = 'photo-graded.jpg';
 
 function blankHsl() {
@@ -331,8 +391,24 @@ function blankHsl() {
   return h;
 }
 
+function blankCurves() {
+  return {
+    rgb: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    r: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    g: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    b: [{ x: 0, y: 0 }, { x: 1, y: 1 }]
+  };
+}
+
 function blank() {
-  const o = { hueS: 210, hueM: 38, hueH: 40, bw: 0, blackPt: 0, whitePt: 255, hsl: blankHsl() };
+  const o = {
+    hueS: 210, shadowAmt: 0,
+    hueM: 38, midAmt: 0,
+    hueH: 40, highlightAmt: 0,
+    bw: 0, blackPt: 0, whitePt: 255,
+    hsl: blankHsl(),
+    curves: blankCurves()
+  };
   ALL_SLIDERS.forEach(p => { if (!(p[0] in o)) o[p[0]] = 0; });
   return o;
 }
@@ -340,7 +416,7 @@ function blank() {
 function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 function msg(t) { $('msg').textContent = t; }
 
-// Build style cards with live thumbnail canvas
+// Build style cards
 STYLES.forEach(st => {
   const el = document.createElement('div');
   el.className = 'style-card' + (st.id === currentStyle ? ' active' : '');
@@ -355,25 +431,22 @@ STYLES.forEach(st => {
   $('stylesGrid').append(el);
 });
 
-// Build slider sections (tap value label to reset individual slider)
 function buildSliders(container, list) {
   list.forEach(([k, label, min, max, step]) => {
     const row = document.createElement('div');
     row.className = 'slider-row';
-    const isHue = k.startsWith('hue');
-    const defVal = isHue ? blank()[k] : 0;
-    row.innerHTML = `<div class="slider-head"><span>${label}</span><span class="slider-val" id="val_${k}" title="Tap to reset">${defVal}${isHue ? '°' : ''}</span></div><input type="range" id="p_${k}" min="${min}" max="${max}" step="${step}" value="${defVal}">`;
+    row.innerHTML = `<div class="slider-head"><span>${label}</span><span class="slider-val" id="val_${k}" title="Tap to reset">0</span></div><input type="range" id="p_${k}" min="${min}" max="${max}" step="${step}" value="0">`;
     const inp = row.querySelector('input');
     const valEl = row.querySelector('.slider-val');
     inp.oninput = () => {
       params[k] = +inp.value;
-      valEl.textContent = k === 'exposure' ? (+inp.value).toFixed(2) : inp.value + (isHue ? '°' : '');
+      valEl.textContent = k === 'exposure' ? (+inp.value).toFixed(2) : inp.value;
       draw();
     };
     valEl.onclick = () => {
-      params[k] = defVal;
-      inp.value = defVal;
-      valEl.textContent = k === 'exposure' ? defVal.toFixed(2) : defVal + (isHue ? '°' : '');
+      params[k] = 0;
+      inp.value = 0;
+      valEl.textContent = k === 'exposure' ? '0.00' : '0';
       draw();
     };
     container.append(row);
@@ -382,17 +455,118 @@ function buildSliders(container, list) {
 
 buildSliders($('tab-light'), LIGHT_SLIDERS);
 buildSliders($('tab-colour'), COLOUR_SLIDERS);
-const hueGrid = document.createElement('div');
-hueGrid.className = 'two-col';
-buildSliders(hueGrid, HUE_SLIDERS);
-$('tab-colour').append(hueGrid);
+buildSliders($('tab-effects'), EFFECTS_SLIDERS);
+
+// Build 3-Way Colour Wheels in Colour tab
+const wheelsSec = document.createElement('div');
+wheelsSec.className = 'wheels-section';
+wheelsSec.innerHTML = `
+  <div class="section-head">
+    <span>Colour Wheels</span>
+    <button id="resetWheelsBtn" type="button">Reset wheels</button>
+  </div>
+  <div class="wheels-grid">
+    <div class="wheel-item"><canvas class="wheel-cv" id="wheelS" width="120" height="120"></canvas><div class="wheel-label">Shadows</div></div>
+    <div class="wheel-item"><canvas class="wheel-cv" id="wheelM" width="120" height="120"></canvas><div class="wheel-label">Midtones</div></div>
+    <div class="wheel-item"><canvas class="wheel-cv" id="wheelH" width="120" height="120"></canvas><div class="wheel-label">Highlights</div></div>
+  </div>
+`;
+$('tab-colour').append(wheelsSec);
+
+const WHEEL_DEFS = [
+  { elId: 'wheelS', hueKey: 'hueS', amtKey: 'shadowAmt', maxAmt: 50 },
+  { elId: 'wheelM', hueKey: 'hueM', amtKey: 'midAmt', maxAmt: 40 },
+  { elId: 'wheelH', hueKey: 'hueH', amtKey: 'highlightAmt', maxAmt: 50 }
+];
+
+function drawWheel(def) {
+  const wcv = $(def.elId), wctx = wcv.getContext('2d');
+  const w = wcv.width, h = wcv.height, r = w / 2 - 4, cx = w / 2, cy = h / 2;
+  wctx.clearRect(0, 0, w, h);
+
+  // Conic-like hue ring + neutral center
+  for (let a = 0; a < 360; a += 3) {
+    const rad0 = (a - 2) * Math.PI / 180;
+    const rad1 = (a + 2) * Math.PI / 180;
+    const grad = wctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, '#2a2a32');
+    grad.addColorStop(0.55, `hsla(${a}, 75%, 52%, 0.7)`);
+    grad.addColorStop(1, `hsl(${a}, 90%, 55%)`);
+    wctx.beginPath();
+    wctx.moveTo(cx, cy);
+    wctx.arc(cx, cy, r, rad0, rad1);
+    wctx.closePath();
+    wctx.fillStyle = grad;
+    wctx.fill();
+  }
+
+  // Subtle center crosshair
+  wctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  wctx.lineWidth = 1;
+  wctx.beginPath();
+  wctx.moveTo(cx - 5, cy); wctx.lineTo(cx + 5, cy);
+  wctx.moveTo(cx, cy - 5); wctx.lineTo(cx, cy + 5);
+  wctx.stroke();
+
+  // Puck position
+  const amt = clamp(params[def.amtKey] / def.maxAmt, 0, 1);
+  const ang = params[def.hueKey] * Math.PI / 180;
+  const px = cx + Math.cos(ang) * amt * r;
+  const py = cy + Math.sin(ang) * amt * r;
+
+  wctx.beginPath();
+  wctx.arc(px, py, 6, 0, Math.PI * 2);
+  wctx.fillStyle = amt > 0.02 ? `hsl(${params[def.hueKey]}, 90%, 60%)` : '#f3f4f6';
+  wctx.fill();
+  wctx.lineWidth = 2;
+  wctx.strokeStyle = '#fff';
+  wctx.stroke();
+}
+
+function drawAllWheels() { WHEEL_DEFS.forEach(drawWheel); }
+
+WHEEL_DEFS.forEach(def => {
+  const wcv = $(def.elId);
+  let dragging = false;
+  const updateFromPt = e => {
+    const rect = wcv.getBoundingClientRect();
+    const cx = rect.width / 2, cy = rect.height / 2, r = rect.width / 2 - 4;
+    const dx = (e.clientX - rect.left) - cx;
+    const dy = (e.clientY - rect.top) - cy;
+    const dist = Math.min(r, Math.hypot(dx, dy));
+    let deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    params[def.hueKey] = Math.round(deg);
+    params[def.amtKey] = Math.round((dist / r) * def.maxAmt);
+    drawWheel(def);
+    draw();
+  };
+  wcv.addEventListener('pointerdown', e => {
+    dragging = true;
+    wcv.setPointerCapture(e.pointerId);
+    updateFromPt(e);
+  });
+  wcv.addEventListener('pointermove', e => { if (dragging) updateFromPt(e); });
+  ['pointerup', 'pointercancel'].forEach(ev => wcv.addEventListener(ev, () => { dragging = false; }));
+  wcv.addEventListener('dblclick', () => {
+    params[def.amtKey] = 0;
+    drawWheel(def);
+    draw();
+  });
+});
+
+$('resetWheelsBtn').onclick = () => {
+  params.shadowAmt = 0; params.midAmt = 0; params.highlightAmt = 0;
+  drawAllWheels();
+  draw();
+};
 
 // Build HSL Color Mixer in Colour tab
 const hslBox = document.createElement('div');
 hslBox.className = 'hsl-box';
 hslBox.innerHTML = `
-  <div class="hsl-head">
-    <span>HSL Colour Mixer — <span id="hslBandLabel">Red</span></span>
+  <div class="section-head">
+    <span>HSL Mixer — <span id="hslBandLabel">Red</span></span>
     <button id="hslResetBtn" type="button">Reset band</button>
   </div>
   <div class="hsl-dots" id="hslDots"></div>
@@ -418,10 +592,7 @@ HSL_BANDS.forEach(b => {
   dot.style.background = b.color;
   dot.title = b.label;
   dot.dataset.band = b.id;
-  dot.onclick = () => {
-    activeHslBand = b.id;
-    syncHslUI();
-  };
+  dot.onclick = () => { activeHslBand = b.id; syncHslUI(); };
   $('hslDots').append(dot);
 });
 
@@ -464,17 +635,193 @@ $('hslResetBtn').onclick = () => {
   draw();
 };
 
+// Monotone Cubic Spline -> 256-entry LUT for Tone Curves
+function buildCurveLUT(pts) {
+  const lut = new Float32Array(256);
+  const sorted = [...pts].sort((a, b) => a.x - b.x);
+  const n = sorted.length;
+  if (n < 2) { for (let i = 0; i < 256; i++) lut[i] = i / 255; return lut; }
+
+  // Slopes
+  const dxs = [], dys = [], ms = [];
+  for (let i = 0; i < n - 1; i++) {
+    const dx = Math.max(1e-4, sorted[i + 1].x - sorted[i].x);
+    const dy = sorted[i + 1].y - sorted[i].y;
+    dxs.push(dx); dys.push(dy); ms.push(dy / dx);
+  }
+  const c1s = [ms[0]];
+  for (let i = 0; i < dxs.length - 1; i++) {
+    const m = ms[i], mNext = ms[i + 1];
+    if (m * mNext <= 0) c1s.push(0);
+    else {
+      const dx = dxs[i], dxNext = dxs[i + 1], common = dx + dxNext;
+      c1s.push((3 * common) / ((common + dxNext) / m + (common + dx) / mNext));
+    }
+  }
+  c1s.push(ms[ms.length - 1]);
+
+  const c2s = [], c3s = [];
+  for (let i = 0; i < c1s.length - 1; i++) {
+    const c1 = c1s[i], m = ms[i], invDx = 1 / dxs[i], common = c1 + c1s[i + 1] - m - m;
+    c2s.push((m - c1 - common) * invDx);
+    c3s.push(common * invDx * invDx);
+  }
+
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255;
+    if (x <= sorted[0].x) { lut[i] = clamp(sorted[0].y, 0, 1); continue; }
+    if (x >= sorted[n - 1].x) { lut[i] = clamp(sorted[n - 1].y, 0, 1); continue; }
+    let seg = 0;
+    for (let j = 0; j < n - 1; j++) {
+      if (x >= sorted[j].x && x <= sorted[j + 1].x) { seg = j; break; }
+    }
+    const diff = x - sorted[seg].x;
+    const y = sorted[seg].y + c1s[seg] * diff + c2s[seg] * diff * diff + c3s[seg] * diff * diff * diff;
+    lut[i] = clamp(y, 0, 1);
+  }
+  return lut;
+}
+
+function isIdentityCurve(pts) {
+  return pts.length === 2 && pts[0].x === 0 && pts[0].y === 0 && pts[1].x === 1 && pts[1].y === 1;
+}
+
+function drawCurveEditor() {
+  const w = curveCv.width, h = curveCv.height;
+  curveCtx.clearRect(0, 0, w, h);
+
+  // Faint background histogram
+  if (lastStats) {
+    const hist = activeCurveCh === 'r' ? lastStats.histR : activeCurveCh === 'g' ? lastStats.histG : activeCurveCh === 'b' ? lastStats.histB : lastStats.histL;
+    let peak = 1;
+    for (let i = 2; i < 254; i++) if (hist[i] > peak) peak = hist[i];
+    curveCtx.beginPath();
+    curveCtx.moveTo(0, h);
+    for (let i = 0; i < 256; i++) {
+      curveCtx.lineTo((i / 255) * w, h - Math.min(1, hist[i] / (peak * 1.1)) * (h - 10));
+    }
+    curveCtx.lineTo(w, h);
+    curveCtx.closePath();
+    curveCtx.fillStyle = 'rgba(255,255,255,0.07)';
+    curveCtx.fill();
+  }
+
+  // 4x4 grid + diagonal baseline
+  curveCtx.strokeStyle = 'rgba(255,255,255,0.07)';
+  curveCtx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const gx = (w * i) / 4, gy = (h * i) / 4;
+    curveCtx.beginPath(); curveCtx.moveTo(gx, 0); curveCtx.lineTo(gx, h); curveCtx.stroke();
+    curveCtx.beginPath(); curveCtx.moveTo(0, gy); curveCtx.lineTo(w, gy); curveCtx.stroke();
+  }
+  curveCtx.setLineDash([4, 4]);
+  curveCtx.beginPath(); curveCtx.moveTo(0, h); curveCtx.lineTo(w, 0); curveCtx.stroke();
+  curveCtx.setLineDash([]);
+
+  const pts = params.curves[activeCurveCh];
+  const lut = buildCurveLUT(pts);
+  const col = activeCurveCh === 'r' ? '#ef4444' : activeCurveCh === 'g' ? '#22c55e' : activeCurveCh === 'b' ? '#3b82f6' : '#f3f4f6';
+
+  curveCtx.beginPath();
+  for (let i = 0; i < 256; i++) {
+    const x = (i / 255) * w, y = (1 - lut[i]) * h;
+    if (i === 0) curveCtx.moveTo(x, y); else curveCtx.lineTo(x, y);
+  }
+  curveCtx.strokeStyle = col;
+  curveCtx.lineWidth = 2;
+  curveCtx.stroke();
+
+  pts.forEach(p => {
+    curveCtx.beginPath();
+    curveCtx.arc(p.x * w, (1 - p.y) * h, 5.5, 0, Math.PI * 2);
+    curveCtx.fillStyle = col;
+    curveCtx.fill();
+    curveCtx.lineWidth = 1.5;
+    curveCtx.strokeStyle = '#111114';
+    curveCtx.stroke();
+  });
+}
+
+$('curvePills').addEventListener('click', e => {
+  const btn = e.target.closest('.curve-pill');
+  if (!btn) return;
+  document.querySelectorAll('.curve-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  activeCurveCh = btn.dataset.ch;
+  drawCurveEditor();
+});
+
+$('resetCurveBtn').onclick = () => {
+  params.curves[activeCurveCh] = [{ x: 0, y: 0 }, { x: 1, y: 1 }];
+  drawCurveEditor();
+  draw();
+};
+
+// Interactive Curve Dragging
+let dragCurveIdx = -1;
+function curveCoords(e) {
+  const rect = curveCv.getBoundingClientRect();
+  return {
+    x: clamp((e.clientX - rect.left) / rect.width, 0, 1),
+    y: clamp(1 - (e.clientY - rect.top) / rect.height, 0, 1)
+  };
+}
+curveCv.addEventListener('pointerdown', e => {
+  const pt = curveCoords(e);
+  const pts = params.curves[activeCurveCh];
+  let best = -1, bestD = 0.07;
+  pts.forEach((p, idx) => {
+    const d = Math.hypot(p.x - pt.x, p.y - pt.y);
+    if (d < bestD) { bestD = d; best = idx; }
+  });
+  if (best === -1 && pts.length < 10) {
+    pts.push(pt);
+    pts.sort((a, b) => a.x - b.x);
+    best = pts.indexOf(pt);
+  }
+  dragCurveIdx = best;
+  if (dragCurveIdx !== -1) curveCv.setPointerCapture(e.pointerId);
+  drawCurveEditor();
+  draw();
+});
+curveCv.addEventListener('pointermove', e => {
+  if (dragCurveIdx === -1) return;
+  const pt = curveCoords(e);
+  const pts = params.curves[activeCurveCh];
+  if (dragCurveIdx === 0) pt.x = 0;
+  else if (dragCurveIdx === pts.length - 1) pt.x = 1;
+  else pt.x = clamp(pt.x, pts[dragCurveIdx - 1].x + 0.02, pts[dragCurveIdx + 1].x - 0.02);
+  pts[dragCurveIdx] = pt;
+  drawCurveEditor();
+  draw();
+});
+['pointerup', 'pointercancel'].forEach(ev => curveCv.addEventListener(ev, () => { dragCurveIdx = -1; }));
+curveCv.addEventListener('dblclick', e => {
+  const pt = curveCoords(e);
+  const pts = params.curves[activeCurveCh];
+  if (pts.length <= 2) return;
+  let best = -1, bestD = 0.07;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = Math.hypot(pts[i].x - pt.x, pts[i].y - pt.y);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best !== -1) {
+    pts.splice(best, 1);
+    drawCurveEditor();
+    draw();
+  }
+});
+
 function syncSliders() {
   ALL_SLIDERS.forEach(([k]) => {
     const i = $('p_' + k);
     if (!i) return;
     i.value = params[k];
-    const isHue = k.startsWith('hue');
-    $('val_' + k).textContent = k === 'exposure'
-      ? (+params[k]).toFixed(2)
-      : Math.round(params[k]) + (isHue ? '°' : '');
+    $('val_' + k).textContent = k === 'exposure' ? (+params[k]).toFixed(2) : Math.round(params[k]);
   });
+  drawAllWheels();
   syncHslUI();
+  drawCurveEditor();
 }
 
 // Tab switching
@@ -485,6 +832,8 @@ $('bottomNav').addEventListener('click', e => {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   $('tab-' + btn.dataset.tab).classList.add('active');
+  if (btn.dataset.tab === 'curves') drawCurveEditor();
+  if (btn.dataset.tab === 'colour') drawAllWheels();
 });
 
 const toLin = new Float32Array(256);
@@ -526,9 +875,38 @@ function hsl2rgb(h, s, l) {
   return [r1 + m, g1 + m, b1 + m];
 }
 
+// Fast O(W*H) separable box blur on Float32Array channel
+function boxBlur(src, w, h, radius) {
+  const tmp = new Float32Array(w * h);
+  const dst = new Float32Array(w * h);
+  const diam = radius * 2 + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = src[row] * (radius + 1);
+    for (let k = 1; k <= radius; k++) sum += src[row + Math.min(w - 1, k)];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum / diam;
+      const addIdx = Math.min(w - 1, x + radius + 1);
+      const subIdx = Math.max(0, x - radius);
+      sum += src[row + addIdx] - src[row + subIdx];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = tmp[x] * (radius + 1);
+    for (let k = 1; k <= radius; k++) sum += tmp[Math.min(h - 1, k) * w + x];
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = sum / diam;
+      const addIdx = Math.min(h - 1, y + radius + 1) * w + x;
+      const subIdx = Math.max(0, y - radius) * w + x;
+      sum += tmp[addIdx] - tmp[subIdx];
+    }
+  }
+  return dst;
+}
+
 function apply(src, p, s) {
   const d = new Uint8ClampedArray(src.data);
-  const w = src.width, h = src.height, n = d.length;
+  const w = src.width, h = src.height, n = d.length, pxCount = w * h;
 
   const bp = p.blackPt / 255, wp = Math.max(bp + 0.1, p.whitePt / 255), span = wp - bp;
   const ex = Math.pow(2, p.exposure);
@@ -551,6 +929,17 @@ function apply(src, p, s) {
   const cx = w * 0.5, cy = h * 0.5;
   const maxDistSq = cx * cx + cy * cy || 1;
 
+  // Curves LUTs
+  const hasRGBCurve = p.curves && !isIdentityCurve(p.curves.rgb);
+  const hasRCurve = p.curves && !isIdentityCurve(p.curves.r);
+  const hasGCurve = p.curves && !isIdentityCurve(p.curves.g);
+  const hasBCurve = p.curves && !isIdentityCurve(p.curves.b);
+  const lutRGB = hasRGBCurve ? buildCurveLUT(p.curves.rgb) : null;
+  const lutR = hasRCurve ? buildCurveLUT(p.curves.r) : null;
+  const lutG = hasGCurve ? buildCurveLUT(p.curves.g) : null;
+  const lutB = hasBCurve ? buildCurveLUT(p.curves.b) : null;
+
+  // Active HSL bands
   const activeHsl = [];
   if (!isBW && p.hsl) {
     for (let k = 0; k < HSL_BANDS.length; k++) {
@@ -563,7 +952,34 @@ function apply(src, p, s) {
   }
   const hasHsl = activeHsl.length > 0;
 
-  for (let i = 0; i < n; i += 4) {
+  // Spatial pre-pass only when Sharpness / Clarity / Texture / Dehaze / Glow are non-zero
+  const needSpatial = w > 120 && (p.sharpness > 0 || p.clarity !== 0 || p.texture !== 0 || p.dehaze !== 0 || p.glow > 0);
+  let lumaArr, blurSharp, blurTex, blurClar, blurGlow, dehazeDark;
+  if (needSpatial) {
+    lumaArr = new Float32Array(pxCount);
+    let darkArr = p.dehaze !== 0 ? new Float32Array(pxCount) : null;
+    let glowArr = p.glow > 0 ? new Float32Array(pxCount) : null;
+    for (let idx = 0, i = 0; idx < pxCount; idx++, i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      lumaArr[idx] = l;
+      if (darkArr) darkArr[idx] = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      if (glowArr) glowArr[idx] = l > 0.58 ? (l - 0.58) / 0.42 : 0;
+    }
+    if (p.sharpness > 0) blurSharp = boxBlur(lumaArr, w, h, 1);
+    if (p.texture !== 0) blurTex = boxBlur(lumaArr, w, h, 2);
+    if (p.clarity !== 0) blurClar = boxBlur(lumaArr, w, h, 7);
+    if (darkArr) dehazeDark = boxBlur(darkArr, w, h, 8);
+    if (glowArr) blurGlow = boxBlur(glowArr, w, h, 10);
+  }
+
+  const sharpAmt = (p.sharpness / 100) * 1.4;
+  const texAmt = (p.texture / 100) * 0.85;
+  const clarAmt = (p.clarity / 100) * 0.85;
+  const dehazeAmt = (p.dehaze / 100) * 0.72;
+  const glowAmt = (p.glow / 100) * 0.65;
+
+  for (let idx = 0, i = 0; i < n; idx++, i += 4) {
     const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
 
     let r = Math.pow(toLin[r0] * ex * rm, ig);
@@ -574,9 +990,39 @@ function apply(src, p, s) {
       r = (r - bp) / span; g = (g - bp) / span; b = (b - bp) / span;
     }
 
+    // Spatial effects: Dehaze, Texture, Clarity, Sharpness
+    if (needSpatial) {
+      const lSrc = lumaArr[idx];
+      if (dehazeAmt !== 0) {
+        const haze = dehazeDark[idx];
+        const t = clamp(1 - dehazeAmt * haze, 0.35, 1.35);
+        r = (r - dehazeAmt * haze * 0.65) / t;
+        g = (g - dehazeAmt * haze * 0.65) / t;
+        b = (b - dehazeAmt * haze * 0.65) / t;
+      }
+      let deltaL = 0;
+      if (sharpAmt > 0) deltaL += (lSrc - blurSharp[idx]) * sharpAmt;
+      if (texAmt !== 0) deltaL += (lSrc - blurTex[idx]) * texAmt;
+      if (clarAmt !== 0) {
+        const midMask = 4 * lSrc * (1 - lSrc);
+        deltaL += (lSrc - blurClar[idx]) * clarAmt * midMask;
+      }
+      if (deltaL !== 0) { r += deltaL; g += deltaL; b += deltaL; }
+    }
+
     r = r < 0 ? 0 : (r > 1 ? 1 : r);
     g = g < 0 ? 0 : (g > 1 ? 1 : g);
     b = b < 0 ? 0 : (b > 1 ? 1 : b);
+
+    // Tone Curves (RGB + R/G/B)
+    if (hasRGBCurve) {
+      r = lutRGB[(r * 255) | 0];
+      g = lutRGB[(g * 255) | 0];
+      b = lutRGB[(b * 255) | 0];
+    }
+    if (hasRCurve) r = lutR[(r * 255) | 0];
+    if (hasGCurve) g = lutG[(g * 255) | 0];
+    if (hasBCurve) b = lutB[(b * 255) | 0];
 
     const L = 0.299 * r + 0.587 * g + 0.114 * b;
     const iL = 1 - L, sw = iL * iL, hw = L * L, mw = 4 * L * iL;
@@ -642,8 +1088,16 @@ function apply(src, p, s) {
       }
     }
 
+    // Soft Highlight Glow / Bloom
+    if (needSpatial && glowAmt > 0) {
+      const gl = blurGlow[idx] * glowAmt;
+      r = 1 - (1 - clamp(r, 0, 1)) * (1 - gl);
+      g = 1 - (1 - clamp(g, 0, 1)) * (1 - gl);
+      b = 1 - (1 - clamp(b, 0, 1)) * (1 - gl);
+    }
+
     if (vig !== 0) {
-      const px = (i >> 2) % w, py = ((i >> 2) / w) | 0;
+      const px = idx % w, py = (idx / w) | 0;
       const dx = px - cx, dy = py - cy;
       const dist = (dx * dx + dy * dy) / maxDistSq;
       const vFactor = 1 - vig * dist * 0.55;
@@ -698,6 +1152,7 @@ function analyzeImage(imgData) {
 }
 
 function drawHistogram(stats) {
+  lastStats = stats;
   const w = hcv.width, h = hcv.height;
   hctx.clearRect(0, 0, w, h);
   let peak = 1;
@@ -725,6 +1180,8 @@ function drawHistogram(stats) {
   $('stShad').textContent = `Crush: ${stats.crushedPct.toFixed(1)}%`;
   $('stMid').textContent = `Mid: ${Math.round((stats.p50 / 255) * 100)}%`;
   $('stHigh').textContent = `Clip: ${stats.clippedPct.toFixed(1)}%`;
+
+  if ($('tab-curves').classList.contains('active')) drawCurveEditor();
 }
 
 function computeAutoGrade(stats, styleId) {
@@ -760,6 +1217,7 @@ function computeAutoGrade(stats, styleId) {
     case 'Natural':
       p.contrast = clamp(p.contrast + 12, -40, 60);
       p.vibrance = clamp(p.vibrance + 18, -40, 70);
+      p.clarity = 12; p.sharpness = 18;
       p.vignette = 10;
       break;
     case 'Kodak Portra':
@@ -768,7 +1226,7 @@ function computeAutoGrade(stats, styleId) {
       p.contrast = clamp(p.contrast + 10, -40, 60);
       p.highlights = clamp(p.highlights - 16, -70, 50);
       p.shadows = clamp(p.shadows + 14, -50, 70);
-      p.fade = 10;
+      p.fade = 10; p.glow = 14;
       p.vibrance = clamp(p.vibrance + 14, -40, 70);
       p.saturation = -4;
       p.hueS = 160; p.shadowAmt = 14;
@@ -780,7 +1238,7 @@ function computeAutoGrade(stats, styleId) {
       p.temp = clamp(p.temp - 16, -60, 60);
       p.contrast = clamp(p.contrast + 22, -40, 60);
       p.highlights = clamp(p.highlights - 14, -70, 50);
-      p.fade = 8;
+      p.fade = 8; p.glow = 26;
       p.vibrance = clamp(p.vibrance + 12, -40, 70);
       p.hueS = 198; p.shadowAmt = 34;
       p.hueM = 205; p.midAmt = 12;
@@ -792,7 +1250,7 @@ function computeAutoGrade(stats, styleId) {
       p.highlights = clamp(p.highlights - 18, -70, 50);
       p.shadows = clamp(p.shadows + 10, -50, 70);
       p.vibrance = clamp(p.vibrance + 22, -40, 70);
-      p.saturation = -6;
+      p.saturation = -6; p.clarity = 18; p.dehaze = 12;
       p.hueS = 192; p.shadowAmt = 38;
       p.hueM = 34; p.midAmt = 16;
       p.hueH = 32; p.highlightAmt = 30;
@@ -804,6 +1262,7 @@ function computeAutoGrade(stats, styleId) {
       p.highlights = clamp(p.highlights - 20, -70, 50);
       p.shadows = clamp(p.shadows + 16, -50, 70);
       p.vibrance = clamp(p.vibrance + 24, -40, 70);
+      p.glow = 22;
       p.hueS = 28; p.shadowAmt = 18;
       p.hueM = 38; p.midAmt = 24;
       p.hueH = 44; p.highlightAmt = 30;
@@ -812,7 +1271,7 @@ function computeAutoGrade(stats, styleId) {
     case 'Fuji Velvia':
       p.contrast = clamp(p.contrast + 28, -40, 60);
       p.vibrance = clamp(p.vibrance + 36, -40, 70);
-      p.saturation = 14;
+      p.saturation = 14; p.clarity = 22; p.dehaze = 16; p.sharpness = 24;
       p.highlights = clamp(p.highlights - 10, -70, 50);
       p.hueS = 220; p.shadowAmt = 14;
       p.hueH = 48; p.highlightAmt = 10;
@@ -822,7 +1281,7 @@ function computeAutoGrade(stats, styleId) {
       p.contrast = clamp(p.contrast + 26, -40, 60);
       p.highlights = clamp(p.highlights - 26, -70, 50);
       p.shadows = clamp(p.shadows - 18, -50, 70);
-      p.fade = 6;
+      p.fade = 6; p.clarity = 24; p.dehaze = 14;
       p.saturation = -28;
       p.vibrance = 10;
       p.hueS = 215; p.shadowAmt = 26;
@@ -833,7 +1292,7 @@ function computeAutoGrade(stats, styleId) {
       p.temp = clamp(p.temp + 10, -60, 60);
       p.tint = clamp(p.tint + 5, -30, 30);
       p.contrast = clamp(p.contrast - 4, -40, 60);
-      p.fade = 22;
+      p.fade = 22; p.glow = 16; p.texture = -12;
       p.saturation = -14;
       p.vibrance = 12;
       p.hueS = 260; p.shadowAmt = 18;
@@ -845,7 +1304,7 @@ function computeAutoGrade(stats, styleId) {
       p.shadows = clamp(p.shadows + 32, -50, 70);
       p.highlights = clamp(p.highlights - 16, -70, 50);
       p.contrast = clamp(p.contrast - 8, -40, 60);
-      p.fade = 8;
+      p.fade = 8; p.glow = 18;
       p.vibrance = clamp(p.vibrance + 14, -40, 70);
       p.saturation = -6;
       p.hueH = 42; p.highlightAmt = 18;
@@ -855,19 +1314,20 @@ function computeAutoGrade(stats, styleId) {
       p.tint = clamp(p.tint + 12, -30, 30);
       p.contrast = clamp(p.contrast + 28, -40, 60);
       p.vibrance = clamp(p.vibrance + 32, -40, 70);
+      p.clarity = 20; p.glow = 24;
       p.hueS = 275; p.shadowAmt = 36;
       p.hueM = 230; p.midAmt = 14;
       p.hueH = 182; p.highlightAmt = 34;
       p.vignette = 28;
       break;
     case 'B&W Silver':
-      p.bw = 1;
+      p.bw = 1; p.clarity = 28; p.sharpness = 25; p.dehaze = 12;
       p.contrast = clamp(p.contrast + 34, -40, 60);
       p.highlights = clamp(p.highlights - 12, -70, 50);
       p.vignette = 26;
       break;
     case 'B&W Matte':
-      p.bw = 1;
+      p.bw = 1; p.texture = 10;
       p.contrast = clamp(p.contrast + 14, -40, 60);
       p.shadows = clamp(p.shadows + 14, -50, 70);
       p.fade = 18;
@@ -934,7 +1394,6 @@ async function load(f) {
   ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
   orig = ctx.getImageData(0, 0, cv.width, cv.height);
 
-  // Build 72x72 thumbnail source for live preset previews
   const tc = document.createElement('canvas');
   tc.width = 72; tc.height = 72;
   const tx = tc.getContext('2d');
@@ -961,10 +1420,11 @@ st.ondragover = e => { e.preventDefault(); st.classList.add('dragover'); };
 st.ondragleave = () => st.classList.remove('dragover');
 st.ondrop = e => { e.preventDefault(); st.classList.remove('dragover'); load(e.dataTransfer.files[0]); };
 
-// Hold canvas or Compare pill to view original
+// Hold canvas or Compare pill to view original (prevent contextmenu on long press)
 const hold = v => { if (!orig) return; showOrig = v; draw(); };
 ['stageCmp', 'cv'].forEach(id => {
   const el = $(id);
+  el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('pointerdown', () => hold(true));
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => hold(false)));
 });
@@ -994,7 +1454,7 @@ $('resetBtn').onclick = () => {
   msg('Reset to original image.');
 };
 
-// Pre-rendered Export Sheet so navigator.share fires synchronously inside user gesture on iOS
+// Export Sheet
 function cleanupExport() {
   if (exportUrl) { URL.revokeObjectURL(exportUrl); exportUrl = null; }
   exportBlob = null;
@@ -1066,6 +1526,10 @@ $('downloadFileBtn').onclick = () => {
   a.click();
   a.remove();
 };
+
+// Initial render of wheels & curve editor
+drawAllWheels();
+drawCurveEditor();
 </script>
 </body>
 </html>
