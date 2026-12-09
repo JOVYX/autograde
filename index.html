@@ -214,7 +214,8 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;bac
         <div class="tab-pane active" id="tab-styles">
           <div class="styles-grid" id="stylesGrid"></div>
           <div class="auto-row">
-            <button class="primary" id="autoBtn" disabled style="flex:1">Auto best</button>
+            <button class="primary" id="autoBtn" disabled style="flex:1">Auto clean</button>
+            <button id="smartBtn" disabled style="flex:1">Smart pick</button>
           </div>
           <div class="slider-row">
             <div class="slider-head"><span>Strength</span><span class="slider-val" id="vs">100%</span></div>
@@ -1166,9 +1167,30 @@ function analyzeImage(imgData) {
   };
 }
 
-// Restrained, photographer-grade Auto-Best: clean exposure, highlight protection, shadow detail, and gentle tone—never heavy filters
-function pickBestStyle(stats) {
-  return 'Natural';
+// Smartly classify the photo's lighting, key, and color mood to pick a fitting style + explain why
+function pickSmartStyle(stats) {
+  if (stats.p50 < 82 && stats.coolRatio > stats.warmRatio) {
+    return { id: 'CineStill 800T', reason: 'low-key cool shadows' };
+  }
+  if (stats.p50 < 82) {
+    return { id: 'Moody Noir', reason: 'low-key dark tones' };
+  }
+  if (stats.p50 > 158 && stats.clippedPct < 3) {
+    return { id: 'Bright & Airy', reason: 'high-key bright exposure' };
+  }
+  if (stats.warmRatio > 0.28 && stats.avgSat > 0.24) {
+    return { id: 'Golden Hour', reason: 'rich warm highlights' };
+  }
+  if (stats.warmRatio > 0.14 && stats.p50 >= 90 && stats.p50 <= 155) {
+    return { id: 'Kodak Portra', reason: 'warm midtones & skin range' };
+  }
+  if (stats.coolRatio > 0.22 && stats.spread > 130) {
+    return { id: 'Teal & Orange', reason: 'cool shadows with high range' };
+  }
+  if (stats.avgSat > 0.30 && stats.spread > 135) {
+    return { id: 'Fuji Velvia', reason: 'vivid colour & wide range' };
+  }
+  return { id: 'Natural', reason: 'balanced neutral scene' };
 }
 
 function drawHistogram(stats) {
@@ -1396,21 +1418,46 @@ function draw() {
   });
 }
 
-function runAutoGrade(pickBest = false) {
+function formatEditList(p) {
+  const edits = [];
+  if (Math.abs(p.exposure) >= 0.05) edits.push(`Exp ${p.exposure > 0 ? '+' : ''}${p.exposure.toFixed(2)}`);
+  if (p.contrast) edits.push(`Contrast ${p.contrast > 0 ? '+' : ''}${p.contrast}`);
+  if (p.highlights) edits.push(`Highlights ${p.highlights}`);
+  if (p.shadows) edits.push(`Shadows +${p.shadows}`);
+  if (p.temp) edits.push(`Temp ${p.temp > 0 ? '+' : ''}${p.temp}`);
+  if (p.vibrance) edits.push(`Vibrance ${p.vibrance > 0 ? '+' : ''}${p.vibrance}`);
+  if (p.dehaze) edits.push(`Dehaze +${p.dehaze}`);
+  if (p.fade) edits.push(`Fade ${p.fade}`);
+  return edits.join(' · ');
+}
+
+function runAutoGrade(mode = 'current') {
   if (!orig) return;
   const stats = analyzeImage(orig);
-  if (pickBest) {
-    currentStyle = pickBestStyle(stats);
-    document.querySelectorAll('.style-card').forEach(c => {
-      c.classList.toggle('active', c.dataset.style === currentStyle);
-    });
+  let reason = '';
+  if (mode === 'clean') {
+    currentStyle = 'Natural';
+  } else if (mode === 'smart') {
+    const picked = pickSmartStyle(stats);
+    currentStyle = picked.id;
+    reason = picked.reason;
   }
+  document.querySelectorAll('.style-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.style === currentStyle);
+  });
+  const activeCard = document.querySelector(`.style-card[data-style="${currentStyle}"]`);
+  if (activeCard) activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
   const res = computeAutoGrade(stats, currentStyle);
   params = res.params;
   syncSliders();
   draw();
-  msg(res.summary);
-  $('histNotes').textContent = res.summary;
+  const editStr = formatEditList(params);
+  const text = mode === 'smart'
+    ? `Smart pick: ${currentStyle} (${reason})${editStr ? ' — ' + editStr : ''}`
+    : `${res.summary}${editStr ? ' [' + editStr + ']' : ''}`;
+  msg(text);
+  $('histNotes').textContent = text;
 }
 
 async function load(f) {
@@ -1439,10 +1486,10 @@ async function load(f) {
   cv.style.display = 'block';
   $('drop').style.display = 'none';
   $('stageCmp').style.display = 'block';
-  ['autoBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
+  ['autoBtn', 'smartBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
 
   renderPresetThumbnails();
-  runAutoGrade(true);
+  runAutoGrade('clean');
 }
 
 $('drop').onclick = () => $('file').click();
@@ -1475,7 +1522,8 @@ $('vs').onclick = () => {
   draw();
 };
 
-$('autoBtn').onclick = () => runAutoGrade(true);
+$('autoBtn').onclick = () => runAutoGrade('clean');
+$('smartBtn').onclick = () => runAutoGrade('smart');
 
 $('resetBtn').onclick = () => {
   if (!orig) return;
