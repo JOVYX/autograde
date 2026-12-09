@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AutoGrade — Histogram Photo Editor &amp; Colour Grader</title>
+<meta name="description" content="Mobile-first offline histogram photo editor and colour grader.">
+
+<!-- PWA / iOS Meta Tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AutoGrade">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#121214">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+<style>
+:root{
+  --bg:#0e0e11;
+  --surface:#18181c;
+  --surface2:#222228;
+  --text:#f2f2f5;
+  --muted:#9595a0;
+  --accent:#eb6b38;
+  --accent-soft:rgba(235,107,56,.16);
+  --border:#2c2c34;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+
+/* App Shell */
+.app{display:flex;flex-direction:column;height:100dvh;max-width:1280px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:9px}
+.brand img{width:26px;height:26px;border-radius:7px}
+.brand h1{font-size:17px;margin:0;letter-spacing:-.3px;font-weight:700}
+.top-actions{display:flex;gap:7px;align-items:center}
+
+button{font:inherit;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:7px 12px;cursor:pointer;font-weight:500;transition:opacity .15s,transform .1s}
+button:active:not(:disabled){transform:scale(.97)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button:disabled{opacity:.4;cursor:default}
+
+/* Main Workspace */
+.workspace{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+@media(min-width:860px){
+  .workspace{flex-direction:row;padding:14px;gap:14px}
+}
+
+/* Stage */
+.stage{position:relative;flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;background:#09090b;overflow:hidden;touch-action:none;user-select:none}
+@media(min-width:860px){
+  .stage{border-radius:14px;border:1px solid var(--border)}
+}
+#cv{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:none}
+.drop{text-align:center;color:var(--muted);cursor:pointer;padding:36px 20px;width:calc(100% - 32px);max-width:420px;border:1.5px dashed var(--border);border-radius:14px;transition:border-color .15s}
+.drop:hover,.stage.dragover .drop{border-color:var(--accent)}
+.drop b{color:var(--text);display:block;font-size:16px;margin-bottom:4px}
+.badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none;display:none;border:1px solid rgba(255,255,255,.15)}
+.hold-hint{position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.55);color:rgba(255,255,255,.8);font-size:11px;padding:3px 8px;border-radius:999px;pointer-events:none;display:none}
+
+/* Inspector / Controls */
+.inspector{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;max-height:46dvh}
+@media(min-width:860px){
+  .inspector{width:360px;max-height:none;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+}
+
+.panel-scroll{flex:1;overflow-y:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* Styles Strip */
+.styles-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.styles-grid::-webkit-scrollbar{display:none}
+@media(min-width:860px){
+  .styles-grid{display:grid;grid-template-columns:repeat(3,1fr);overflow-x:visible;gap:7px}
+}
+.style-card{flex:0 0 auto;min-width:84px;padding:8px 8px 7px;border-radius:11px;border:1px solid var(--border);background:var(--surface2);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.style-card.active{border-color:var(--accent);background:var(--accent-soft)}
+.swatch{width:28px;height:28px;border-radius:50%;margin:0 auto 5px;border:1.5px solid rgba(255,255,255,.2)}
+.style-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+
+.auto-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.auto-row button{padding:7px 11px;font-size:12.5px}
+#msg{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.35}
+
+/* Sliders */
+.slider-row{margin-top:9px}
+.slider-row:first-child{margin-top:2px}
+.slider-head{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.slider-head span:last-child{color:var(--text);font-variant-numeric:tabular-nums;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px;margin:0;cursor:pointer}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Histogram */
+.hist-box{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:10px}
+.hist-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+#hist{width:100%;height:88px;display:block;border-radius:4px}
+.stats{display:flex;gap:8px;font-size:11.5px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.stats span{flex:1;text-align:center;background:var(--surface);padding:4px 6px;border-radius:6px;border:1px solid var(--border)}
+
+/* Bottom Nav (Mobile-first like Pennywise) */
+.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--border);padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+@media(min-width:860px){
+  .bottom-nav{padding:6px;order:-1;border-top:none;border-bottom:1px solid var(--border)}
+}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:none;color:var(--muted);padding:6px 4px;border-radius:10px;font-size:11px;font-weight:600}
+.nav-btn.active{color:var(--accent);background:var(--accent-soft)}
+.nav-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="./favicon.svg" alt="AutoGrade">
+      <h1>AutoGrade</h1>
+    </div>
+    <div class="top-actions">
+      <input type="file" id="file" accept="image/*" hidden>
+      <button id="pickBtn" class="ghost">Photo</button>
+      <button id="resetBtn" class="ghost" disabled>Reset</button>
+      <button id="dlBtn" class="primary" disabled>Export</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage">
+      <div class="drop" id="drop">
+        <b>Tap to choose a photo</b>
+        or drag &amp; drop JPEG, PNG, or WebP
+      </div>
+      <span class="badge" id="badge">Original</span>
+      <span class="hold-hint" id="holdHint">Hold photo to compare</span>
+      <canvas id="cv"></canvas>
+    </section>
+
+    <aside class="inspector">
+      <div class="panel-scroll">
+        <!-- STYLES TAB -->
+        <div class="tab-pane active" id="tab-styles">
+          <div class="styles-grid" id="stylesGrid"></div>
+          <div class="auto-row">
+            <button class="primary" id="autoBtn" disabled style="flex:1">Auto grade</button>
+            <button id="cmpBtn" disabled>Hold compare</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Grade strength</span><span id="vs">100%</span></div>
+            <input type="range" id="strength" min="0" max="100" value="100">
+          </div>
+          <p id="msg">Pick a photo to run histogram analysis and colour grading.</p>
+        </div>
+
+        <!-- LIGHT TAB -->
+        <div class="tab-pane" id="tab-light"></div>
+
+        <!-- COLOUR TAB -->
+        <div class="tab-pane" id="tab-colour"></div>
+
+        <!-- HISTOGRAM TAB -->
+        <div class="tab-pane" id="tab-hist">
+          <div class="hist-box">
+            <div class="hist-head">
+              <span>RGB &amp; Luminance Histogram</span>
+              <span id="histMode">Graded</span>
+            </div>
+            <canvas id="hist" width="320" height="88"></canvas>
+            <div class="stats">
+              <span id="stShad">Crush: —</span>
+              <span id="stMid">Mid: —</span>
+              <span id="stHigh">Clip: —</span>
+            </div>
+          </div>
+          <p id="histNotes" style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
+            Histogram updates live as you adjust light, colour, or style presets.
+          </p>
+        </div>
+      </div>
+
+      <nav class="bottom-nav" id="bottomNav">
+        <button class="nav-btn active" data-tab="styles">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="3"/></svg>
+          Styles
+        </button>
+        <button class="nav-btn" data-tab="light">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          Light
+        </button>
+        <button class="nav-btn" data-tab="colour">
+          <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          Colour
+        </button>
+        <button class="nav-btn" data-tab="hist">
+          <svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7m4 7V6m4 14v-9m4 9v-5"/></svg>
+          Histogram
+        </button>
+      </nav>
+    </aside>
+  </main>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const LIGHT_SLIDERS = [
+  ['exposure', 'Exposure', -2, 2, 0.05],
+  ['contrast', 'Contrast', -40, 60, 1],
+  ['highlights', 'Highlights', -70, 50, 1],
+  ['shadows', 'Shadows', -50, 70, 1],
+  ['fade', 'Matte fade', 0, 35, 1],
+  ['vignette', 'Vignette', -40, 60, 1]
+];
+
+const COLOUR_SLIDERS = [
+  ['temp', 'Temperature', -60, 60, 1],
+  ['tint', 'Tint', -30, 30, 1],
+  ['vibrance', 'Vibrance', -40, 70, 1],
+  ['saturation', 'Saturation', -50, 50, 1],
+  ['shadowAmt', 'Shadow tint', 0, 50, 1],
+  ['midAmt', 'Midtone tint', 0, 40, 1],
+  ['highlightAmt', 'Highlight tint', 0, 50, 1]
+];
+
+const HUE_SLIDERS = [
+  ['hueS', 'Shadow hue', 0, 360, 1],
+  ['hueM', 'Midtone hue', 0, 360, 1],
+  ['hueH', 'Highlight hue', 0, 360, 1]
+];
+
+const ALL_SLIDERS = [...LIGHT_SLIDERS, ...COLOUR_SLIDERS, ...HUE_SLIDERS];
+
+const STYLES = [
+  { id: 'Natural', name: 'Natural', swatch: 'linear-gradient(135deg,#667eea,#764ba2)', targetMid: 120 },
+  { id: 'Kodak Portra', name: 'Portra 400', swatch: 'linear-gradient(135deg,#e8b482,#6b8e78)', targetMid: 128 },
+  { id: 'CineStill 800T', name: 'CineStill', swatch: 'linear-gradient(135deg,#1e6f8c,#f29e4c)', targetMid: 110 },
+  { id: 'Teal & Orange', name: 'Teal & Org', swatch: 'linear-gradient(135deg,#0f768a,#eb6b38)', targetMid: 116 },
+  { id: 'Golden Hour', name: 'Golden Hr', swatch: 'linear-gradient(135deg,#f59e0b,#b45309)', targetMid: 126 },
+  { id: 'Fuji Velvia', name: 'Velvia', swatch: 'linear-gradient(135deg,#10b981,#2563eb)', targetMid: 118 },
+  { id: 'Moody Noir', name: 'Moody', swatch: 'linear-gradient(135deg,#334155,#0f172a)', targetMid: 94 },
+  { id: 'Vintage 90s', name: 'Vintage 90s', swatch: 'linear-gradient(135deg,#d6a87c,#6b5b73)', targetMid: 122 },
+  { id: 'Bright & Airy', name: 'Bright Airy', swatch: 'linear-gradient(135deg,#fde68a,#e0f2fe)', targetMid: 142 },
+  { id: 'Cyber Neon', name: 'Cyber Neon', swatch: 'linear-gradient(135deg,#9333ea,#06b6d4)', targetMid: 108 },
+  { id: 'B&W Silver', name: 'B&W Silver', swatch: 'linear-gradient(135deg,#e5e7eb,#111827)', targetMid: 116 },
+  { id: 'B&W Matte', name: 'B&W Matte', swatch: 'linear-gradient(135deg,#d1d5db,#4b5563)', targetMid: 124 }
+];
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+const hcv = $('hist'), hctx = hcv.getContext('2d');
+
+let bmp = null, orig = null, params = blank(), strength = 1, showOrig = false, fileName = 'photo';
+let currentStyle = 'Natural';
+
+function blank() {
+  const o = { hueS: 210, hueM: 38, hueH: 40, bw: 0, blackPt: 0, whitePt: 255 };
+  ALL_SLIDERS.forEach(p => { if (!(p[0] in o)) o[p[0]] = 0; });
+  return o;
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function msg(t) { $('msg').textContent = t; }
+
+// Build style cards
+STYLES.forEach(st => {
+  const el = document.createElement('div');
+  el.className = 'style-card' + (st.id === currentStyle ? ' active' : '');
+  el.dataset.style = st.id;
+  el.innerHTML = `<div class="swatch" style="background:${st.swatch}"></div><div class="style-name">${st.name}</div>`;
+  el.onclick = () => {
+    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentStyle = st.id;
+    if (orig) runAutoGrade();
+  };
+  $('stylesGrid').append(el);
+});
+
+// Build slider sections
+function buildSliders(container, list) {
+  list.forEach(([k, label, min, max, step]) => {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    const isHue = k.startsWith('hue');
+    row.innerHTML = `<div class="slider-head"><span>${label}</span><span id="val_${k}">0${isHue ? '°' : ''}</span></div><input type="range" id="p_${k}" min="${min}" max="${max}" step="${step}" value="0">`;
+    const inp = row.querySelector('input');
+    inp.oninput = () => {
+      params[k] = +inp.value;
+      $('val_' + k).textContent = k === 'exposure' ? (+inp.value).toFixed(2) : inp.value + (isHue ? '°' : '');
+      draw();
+    };
+    container.append(row);
+  });
+}
+
+buildSliders($('tab-light'), LIGHT_SLIDERS);
+buildSliders($('tab-colour'), COLOUR_SLIDERS);
+const hueGrid = document.createElement('div');
+hueGrid.className = 'two-col';
+buildSliders(hueGrid, HUE_SLIDERS);
+$('tab-colour').append(hueGrid);
+
+function syncSliders() {
+  ALL_SLIDERS.forEach(([k]) => {
+    const i = $('p_' + k);
+    if (!i) return;
+    i.value = params[k];
+    const isHue = k.startsWith('hue');
+    $('val_' + k).textContent = k === 'exposure'
+      ? (+params[k]).toFixed(2)
+      : Math.round(params[k]) + (isHue ? '°' : '');
+  });
+}
+
+// Tab switching
+$('bottomNav').addEventListener('click', e => {
+  const btn = e.target.closest('.nav-btn');
+  if (!btn) return;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  $('tab-' + btn.dataset.tab).classList.add('active');
+});
+
+const toLin = new Float32Array(256);
+for (let i = 0; i < 256; i++) toLin[i] = Math.pow(i / 255, 2.2);
+
+function h2rgb(h) {
+  h = (((h % 360) + 360) % 360) / 60;
+  const x = 1 - Math.abs(h % 2 - 1);
+  return [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6];
+}
+
+// Upgraded grading pipeline: black/white stretch, exposure, WB, highlights/shadows, S-curve, matte fade, vibrance, 3-way split tone, vignette
+function apply(src, p, s) {
+  const d = new Uint8ClampedArray(src.data);
+  const w = src.width, h = src.height, n = d.length;
+
+  const bp = p.blackPt / 255, wp = Math.max(bp + 0.1, p.whitePt / 255), span = wp - bp;
+  const ex = Math.pow(2, p.exposure);
+  const rm = 1 + p.temp * 0.0032, bm = 1 - p.temp * 0.0032, gm = 1 - p.tint * 0.0032;
+  const ct = p.contrast / 100;
+  const sat = 1 + p.saturation / 100;
+  const vib = p.vibrance / 100;
+  const sh = (p.shadows / 100) * 0.32;
+  const hi = (p.highlights / 100) * 0.32;
+  const fade = p.fade / 255 * 1.4;
+  const vig = p.vignette / 100;
+
+  const sc = h2rgb(p.hueS), mc = h2rgb(p.hueM), hc = h2rgb(p.hueH);
+  const sa = (p.shadowAmt / 100) * 0.36;
+  const ma = (p.midAmt / 100) * 0.28;
+  const ha = (p.highlightAmt / 100) * 0.36;
+  const ig = 1 / 2.2;
+  const isBW = p.bw > 0.5;
+
+  const cx = w * 0.5, cy = h * 0.5;
+  const maxDistSq = cx * cx + cy * cy || 1;
+
+  for (let i = 0; i < n; i += 4) {
+    const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+
+    // Linear exposure + white balance
+    let r = Math.pow(toLin[r0] * ex * rm, ig);
+    let g = Math.pow(toLin[g0] * ex * gm, ig);
+    let b = Math.pow(toLin[b0] * ex * bm, ig);
+
+    // Subtle histogram black/white stretch
+    if (bp > 0 || wp < 1) {
+      r = (r - bp) / span;
+      g = (g - bp) / span;
+      b = (b - bp) / span;
+    }
+
+    r = r < 0 ? 0 : (r > 1 ? 1 : r);
+    g = g < 0 ? 0 : (g > 1 ? 1 : g);
+    b = b < 0 ? 0 : (b > 1 ? 1 : b);
+
+    // Highlights & Shadows roll-off
+    const L = 0.299 * r + 0.587 * g + 0.114 * b;
+    const iL = 1 - L, sw = iL * iL, hw = L * L, mw = 4 * L * iL;
+    const toneShift = sh * sw + hi * hw;
+    r += toneShift; g += toneShift; b += toneShift;
+
+    // Filmic S-curve contrast
+    if (ct !== 0) {
+      const sCurve = v => {
+        v = v < 0 ? 0 : (v > 1 ? 1 : v);
+        const smooth = v * v * (3 - 2 * v);
+        return v + (smooth - v) * ct * 1.4;
+      };
+      r = sCurve(r); g = sCurve(g); b = sCurve(b);
+    }
+
+    // Matte black-point lift (fade)
+    if (fade > 0) {
+      r = fade + r * (1 - fade);
+      g = fade + g * (1 - fade);
+      b = fade + b * (1 - fade);
+    }
+
+    // Monochrome or Vibrance + Saturation
+    const L2 = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (isBW) {
+      r = L2; g = L2; b = L2;
+    } else {
+      if (vib !== 0) {
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        const curSat = mx > 0 ? (mx - mn) / mx : 0;
+        const vibGain = 1 + vib * (1 - curSat);
+        r = L2 + (r - L2) * vibGain;
+        g = L2 + (g - L2) * vibGain;
+        b = L2 + (b - L2) * vibGain;
+      }
+      r = L2 + (r - L2) * sat;
+      g = L2 + (g - L2) * sat;
+      b = L2 + (b - L2) * sat;
+    }
+
+    // 3-Way Color Grading (Shadows, Midtones, Highlights)
+    r += (sc[0] - 0.5) * sa * sw + (mc[0] - 0.5) * ma * mw + (hc[0] - 0.5) * ha * hw;
+    g += (sc[1] - 0.5) * sa * sw + (mc[1] - 0.5) * ma * mw + (hc[1] - 0.5) * ha * hw;
+    b += (sc[2] - 0.5) * sa * sw + (mc[2] - 0.5) * ma * mw + (hc[2] - 0.5) * ha * hw;
+
+    // Radial Vignette
+    if (vig !== 0) {
+      const px = (i >> 2) % w;
+      const py = ((i >> 2) / w) | 0;
+      const dx = px - cx, dy = py - cy;
+      const dist = (dx * dx + dy * dy) / maxDistSq;
+      const vFactor = 1 - vig * dist * 0.55;
+      r *= vFactor; g *= vFactor; b *= vFactor;
+    }
+
+    d[i] = r0 + (r * 255 - r0) * s;
+    d[i + 1] = g0 + (g * 255 - g0) * s;
+    d[i + 2] = b0 + (b * 255 - b0) * s;
+  }
+  return new ImageData(d, w, h);
+}
+
+function analyzeImage(imgData) {
+  const d = imgData.data;
+  const histR = new Uint32Array(256), histG = new Uint32Array(256), histB = new Uint32Array(256), histL = new Uint32Array(256);
+  let count = 0, sumLinR = 0, sumLinG = 0, sumLinB = 0, sumSat = 0, clippedHigh = 0, crushedLow = 0;
+
+  for (let i = 0; i < d.length; i += 8) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const l = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    histR[r]++; histG[g]++; histB[b]++; histL[l]++;
+    count++;
+    if (l >= 248) clippedHigh++;
+    if (l <= 8) crushedLow++;
+    if (l > 24 && l < 232) {
+      sumLinR += toLin[r]; sumLinG += toLin[g]; sumLinB += toLin[b];
+    }
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx > 0) sumSat += (mx - mn) / mx;
+  }
+
+  const pct = (hist, p) => {
+    const t = count * p;
+    let a = 0;
+    for (let i = 0; i < 256; i++) { a += hist[i]; if (a >= t) return i; }
+    return 255;
+  };
+
+  const p01 = pct(histL, 0.01), p05 = pct(histL, 0.05), p50 = pct(histL, 0.50), p95 = pct(histL, 0.95), p99 = pct(histL, 0.99);
+  const avgR = sumLinR || 1, avgG = sumLinG || 1, avgB = sumLinB || 1, avgGray = (avgR + avgG + avgB) / 3;
+
+  return {
+    histR, histG, histB, histL, count,
+    p01, p05, p50, p95, p99,
+    spread: p95 - p05,
+    clippedPct: (clippedHigh / count) * 100,
+    crushedPct: (crushedLow / count) * 100,
+    avgSat: sumSat / count,
+    rRatio: avgR / avgGray, gRatio: avgG / avgGray, bRatio: avgB / avgGray
+  };
+}
+
+function drawHistogram(stats) {
+  const w = hcv.width, h = hcv.height;
+  hctx.clearRect(0, 0, w, h);
+  let peak = 1;
+  for (let i = 2; i < 254; i++) {
+    peak = Math.max(peak, stats.histR[i], stats.histG[i], stats.histB[i], stats.histL[i]);
+  }
+  const drawCh = (hist, stroke, fill) => {
+    hctx.beginPath();
+    hctx.moveTo(0, h);
+    for (let i = 0; i < 256; i++) {
+      const x = (i / 255) * w;
+      const y = h - Math.min(1, hist[i] / (peak * 1.05)) * (h - 4);
+      hctx.lineTo(x, y);
+    }
+    hctx.lineTo(w, h);
+    hctx.closePath();
+    hctx.fillStyle = fill; hctx.fill();
+    hctx.strokeStyle = stroke; hctx.lineWidth = 1; hctx.stroke();
+  };
+  drawCh(stats.histR, 'rgba(240,85,85,.75)', 'rgba(240,85,85,.2)');
+  drawCh(stats.histG, 'rgba(75,200,110,.75)', 'rgba(75,200,110,.2)');
+  drawCh(stats.histB, 'rgba(80,150,250,.75)', 'rgba(80,150,250,.2)');
+  drawCh(stats.histL, 'rgba(220,220,230,.85)', 'rgba(220,220,230,.12)');
+
+  $('stShad').textContent = `Crush: ${stats.crushedPct.toFixed(1)}%`;
+  $('stMid').textContent = `Mid: ${Math.round((stats.p50 / 255) * 100)}%`;
+  $('stHigh').textContent = `Clip: ${stats.clippedPct.toFixed(1)}%`;
+}
+
+function computeAutoGrade(stats, styleId) {
+  const p = blank();
+  const st = STYLES.find(s => s.id === styleId) || STYLES[0];
+  const notes = [];
+
+  // 1. Gentle histogram black/white point normalization for flat photos
+  if (stats.p01 > 10) p.blackPt = Math.min(18, stats.p01 - 4);
+  if (stats.p99 < 242) p.whitePt = Math.max(230, stats.p99 + 6);
+
+  // 2. Exposure toward style's target midtone, protecting p99 highlights
+  const midDiff = (st.targetMid - stats.p50) / 255;
+  let exp = midDiff * 1.75;
+  if (exp > 0 && stats.p99 > 235) exp = Math.min(exp, (250 - stats.p99) / 55);
+  p.exposure = clamp(Math.round(exp * 20) / 20, -1.1, 1.1);
+  if (Math.abs(p.exposure) >= 0.15) notes.push(`${p.exposure > 0 ? '+' : ''}${p.exposure.toFixed(2)} EV`);
+
+  // 3. Restrained white balance neutralization
+  p.temp = clamp(Math.round((stats.bRatio - stats.rRatio) * 75), -24, 24);
+  p.tint = clamp(Math.round((stats.gRatio - (stats.rRatio + stats.bRatio) / 2) * 55), -14, 14);
+
+  // 4. Tail recovery
+  if (stats.clippedPct > 1.2 || stats.p99 > 245) {
+    p.highlights = clamp(Math.round(-16 - stats.clippedPct * 3), -55, -12);
+    notes.push('highlight recovery');
+  }
+  if (stats.crushedPct > 2 || stats.p05 < 16) {
+    p.shadows = clamp(Math.round(16 + stats.crushedPct * 2.5), 12, 46);
+    notes.push('shadow lift');
+  }
+
+  // 5. Contrast & vibrance baseline from spread
+  if (stats.spread < 135) p.contrast = clamp(Math.round((150 - stats.spread) * 0.35), 10, 30);
+  if (stats.avgSat < 0.25) p.vibrance += 16;
+
+  // 6. Distinct Style Looks
+  switch (styleId) {
+    case 'Natural':
+      p.contrast = clamp(p.contrast + 12, -40, 60);
+      p.vibrance = clamp(p.vibrance + 18, -40, 70);
+      p.vignette = 10;
+      break;
+    case 'Kodak Portra':
+      p.temp = clamp(p.temp + 14, -60, 60);
+      p.tint = clamp(p.tint + 4, -30, 30);
+      p.contrast = clamp(p.contrast + 10, -40, 60);
+      p.highlights = clamp(p.highlights - 16, -70, 50);
+      p.shadows = clamp(p.shadows + 14, -50, 70);
+      p.fade = 10;
+      p.vibrance = clamp(p.vibrance + 14, -40, 70);
+      p.saturation = -4;
+      p.hueS = 160; p.shadowAmt = 14;
+      p.hueM = 36; p.midAmt = 18;
+      p.hueH = 44; p.highlightAmt = 20;
+      p.vignette = 14;
+      break;
+    case 'CineStill 800T':
+      p.temp = clamp(p.temp - 16, -60, 60);
+      p.contrast = clamp(p.contrast + 22, -40, 60);
+      p.highlights = clamp(p.highlights - 14, -70, 50);
+      p.fade = 8;
+      p.vibrance = clamp(p.vibrance + 12, -40, 70);
+      p.hueS = 198; p.shadowAmt = 34;
+      p.hueM = 205; p.midAmt = 12;
+      p.hueH = 30; p.highlightAmt = 28;
+      p.vignette = 24;
+      break;
+    case 'Teal & Orange':
+      p.contrast = clamp(p.contrast + 24, -40, 60);
+      p.highlights = clamp(p.highlights - 18, -70, 50);
+      p.shadows = clamp(p.shadows + 10, -50, 70);
+      p.vibrance = clamp(p.vibrance + 22, -40, 70);
+      p.saturation = -6;
+      p.hueS = 192; p.shadowAmt = 38;
+      p.hueM = 34; p.midAmt = 16;
+      p.hueH = 32; p.highlightAmt = 30;
+      p.vignette = 22;
+      break;
+    case 'Golden Hour':
+      p.temp = clamp(p.temp + 24, -60, 60);
+      p.contrast = clamp(p.contrast + 12, -40, 60);
+      p.highlights = clamp(p.highlights - 20, -70, 50);
+      p.shadows = clamp(p.shadows + 16, -50, 70);
+      p.vibrance = clamp(p.vibrance + 24, -40, 70);
+      p.hueS = 28; p.shadowAmt = 18;
+      p.hueM = 38; p.midAmt = 24;
+      p.hueH = 44; p.highlightAmt = 30;
+      p.vignette = 16;
+      break;
+    case 'Fuji Velvia':
+      p.contrast = clamp(p.contrast + 28, -40, 60);
+      p.vibrance = clamp(p.vibrance + 36, -40, 70);
+      p.saturation = 14;
+      p.highlights = clamp(p.highlights - 10, -70, 50);
+      p.hueS = 220; p.shadowAmt = 14;
+      p.hueH = 48; p.highlightAmt = 10;
+      p.vignette = 20;
+      break;
+    case 'Moody Noir':
+      p.contrast = clamp(p.contrast + 26, -40, 60);
+      p.highlights = clamp(p.highlights - 26, -70, 50);
+      p.shadows = clamp(p.shadows - 18, -50, 70);
+      p.fade = 6;
+      p.saturation = -28;
+      p.vibrance = 10;
+      p.hueS = 215; p.shadowAmt = 26;
+      p.hueM = 210; p.midAmt = 12;
+      p.vignette = 38;
+      break;
+    case 'Vintage 90s':
+      p.temp = clamp(p.temp + 10, -60, 60);
+      p.tint = clamp(p.tint + 5, -30, 30);
+      p.contrast = clamp(p.contrast - 4, -40, 60);
+      p.fade = 22;
+      p.saturation = -14;
+      p.vibrance = 12;
+      p.hueS = 260; p.shadowAmt = 18;
+      p.hueM = 42; p.midAmt = 16;
+      p.hueH = 48; p.highlightAmt = 20;
+      p.vignette = 18;
+      break;
+    case 'Bright & Airy':
+      p.shadows = clamp(p.shadows + 32, -50, 70);
+      p.highlights = clamp(p.highlights - 16, -70, 50);
+      p.contrast = clamp(p.contrast - 8, -40, 60);
+      p.fade = 8;
+      p.vibrance = clamp(p.vibrance + 14, -40, 70);
+      p.saturation = -6;
+      p.hueH = 42; p.highlightAmt = 18;
+      break;
+    case 'Cyber Neon':
+      p.temp = clamp(p.temp - 12, -60, 60);
+      p.tint = clamp(p.tint + 12, -30, 30);
+      p.contrast = clamp(p.contrast + 28, -40, 60);
+      p.vibrance = clamp(p.vibrance + 32, -40, 70);
+      p.hueS = 275; p.shadowAmt = 36;
+      p.hueM = 230; p.midAmt = 14;
+      p.hueH = 182; p.highlightAmt = 34;
+      p.vignette = 28;
+      break;
+    case 'B&W Silver':
+      p.bw = 1;
+      p.contrast = clamp(p.contrast + 34, -40, 60);
+      p.highlights = clamp(p.highlights - 12, -70, 50);
+      p.vignette = 26;
+      break;
+    case 'B&W Matte':
+      p.bw = 1;
+      p.contrast = clamp(p.contrast + 14, -40, 60);
+      p.shadows = clamp(p.shadows + 14, -50, 70);
+      p.fade = 18;
+      p.hueH = 42; p.highlightAmt = 10;
+      p.vignette = 16;
+      break;
+  }
+
+  const diag = notes.length ? ` (${notes.join(', ')})` : '';
+  return {
+    params: p,
+    summary: `Applied ${st.name}${diag}.`
+  };
+}
+
+let raf = 0;
+function draw() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    if (!orig) return;
+    const out = showOrig ? orig : apply(orig, params, strength);
+    ctx.putImageData(out, 0, 0);
+    drawHistogram(analyzeImage(out));
+    $('histMode').textContent = showOrig ? 'Original' : 'Graded';
+    $('badge').style.display = showOrig ? 'block' : 'none';
+  });
+}
+
+function runAutoGrade() {
+  if (!orig) return;
+  const stats = analyzeImage(orig);
+  const res = computeAutoGrade(stats, currentStyle);
+  params = res.params;
+  syncSliders();
+  draw();
+  msg(res.summary);
+  $('histNotes').textContent = res.summary;
+}
+
+async function load(f) {
+  if (!f) return;
+  try {
+    fileName = f.name.replace(/\.[^.]+$/, '') || 'photo';
+    bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+  } catch (e) {
+    msg('That file can’t be read here. Try a JPEG, PNG, or WebP.');
+    return;
+  }
+  const sc = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  cv.width = Math.round(bmp.width * sc);
+  cv.height = Math.round(bmp.height * sc);
+  ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  orig = ctx.getImageData(0, 0, cv.width, cv.height);
+
+  cv.style.display = 'block';
+  $('drop').style.display = 'none';
+  $('holdHint').style.display = 'block';
+  ['autoBtn', 'cmpBtn', 'resetBtn', 'dlBtn'].forEach(i => $(i).disabled = false);
+
+  runAutoGrade();
+}
+
+$('drop').onclick = () => $('file').click();
+$('pickBtn').onclick = () => $('file').click();
+$('file').onchange = e => load(e.target.files[0]);
+
+const st = $('stage');
+st.ondragover = e => { e.preventDefault(); st.classList.add('dragover'); };
+st.ondragleave = () => st.classList.remove('dragover');
+st.ondrop = e => { e.preventDefault(); st.classList.remove('dragover'); load(e.dataTransfer.files[0]); };
+
+// Hold anywhere on canvas or compare button to preview original
+const hold = v => { if (!orig) return; showOrig = v; draw(); };
+['cmpBtn', 'cv'].forEach(id => {
+  const el = $(id);
+  el.addEventListener('pointerdown', () => hold(true));
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => hold(false)));
+});
+
+$('strength').oninput = e => {
+  strength = e.target.value / 100;
+  $('vs').textContent = e.target.value + '%';
+  draw();
+};
+
+$('autoBtn').onclick = runAutoGrade;
+
+$('resetBtn').onclick = () => {
+  if (!orig) return;
+  params = blank();
+  strength = 1;
+  $('strength').value = 100;
+  $('vs').textContent = '100%';
+  syncSliders();
+  draw();
+  msg('Reset to original image.');
+};
+
+$('dlBtn').onclick = () => {
+  if (!bmp) return;
+  const sc = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.drawImage(bmp, 0, 0, w, h);
+  x.putImageData(apply(x.getImageData(0, 0, w, h), params, strength), 0, 0);
+  const outName = `${fileName}-${currentStyle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`;
+  const triggerDownload = blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  c.toBlob(async blob => {
+    if (!blob) { msg('Couldn’t export image.'); return; }
+    const isMobile = window.matchMedia('(pointer: coarse)').matches;
+    if (isMobile && navigator.share && navigator.canShare) {
+      const file = new File([blob], outName, { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'AutoGrade' });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+    }
+    triggerDownload(blob);
+  }, 'image/jpeg', 0.95);
+};
+</script>
+</body>
+</html>
